@@ -110,7 +110,7 @@ async function key(pw,salt){
  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
 }
 async function api(body){
- const r=await fetch(`https://api.github.com/repos/${cfg.o}/${cfg.r}/contents/data.json`,{method:body?'PUT':'GET',cache:'no-store',headers:{Authorization:'Bearer '+cfg.t,Accept:'application/vnd.github+json'},body:body&&JSON.stringify(body)});
+ const r=await fetch(`https://api.github.com/repos/${cfg.o}/${cfg.r}/contents/homebook/data.json`,{method:body?'PUT':'GET',cache:'no-store',headers:{Authorization:'Bearer '+cfg.t,Accept:'application/vnd.github+json'},body:body&&JSON.stringify(body)});
  if(r.status===404&&!body)return null;
  if(!r.ok)throw Error('GitHub error '+r.status);
  return r.json();
@@ -248,7 +248,7 @@ function unlock(box){
 function setup(){
  app.innerHTML=`<h1>🏡 HomeBook</h1><p>First-time setup (do this once).</p><form id="s">
  <input name="o" placeholder="GitHub username" required>
- <input name="r" value="homebook-data" required aria-label="Private repo name">
+ <input name="r" value="data" required aria-label="Private repo name">
  <input name="t" type="password" placeholder="Fine-grained token" required>
  <input name="p" type="password" minlength="14" placeholder="Family password (14+ characters)" required>
  <button class="primary">🔐 Create config.json</button></form><div id="out"></div>`;
