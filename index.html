@@ -72,6 +72,11 @@ h1:has(+#f){text-align:center;margin-top:22vh}
 .head h1{flex:1;margin:0}
 .head button{width:36px;height:36px;flex:none;margin:0;padding:0;border-radius:50%;font-size:18px}
 .head select{width:auto;margin:0;padding:3px 6px;font-size:13px}
+.tiles label{position:relative}
+.tiles input{position:absolute;opacity:0;width:1px;bottom:0;left:50%;margin:0}
+.tiles span{display:block;text-align:center;padding:4px 2px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-weight:600}
+.tiles :checked+span{background:var(--accent);color:var(--on)}
+.tiles :focus-visible+span{outline:2px solid var(--accent)}
 </style>
 </head>
 <body>
@@ -138,9 +143,9 @@ const FI={mins:'⏱️',kind:'🧭',title:'✏️',cat:'🏷️',who:'👤',date
 const NAV={expense:'Spend',todo:'Tasks',trip:'Outing',invest:'Invest',bucket:'Bucket',wish:'Wish',health:'Health',bills:'Bills'};
 const ICON={health:'❤️',bucket:'🎯',wish:'🎁',expense:'💳',todo:'✅',trip:'✈️',invest:'📈',bills:'🧾'};
 const sum=a=>a.reduce((s,i)=>s+(+i.amount||0),0);
-let view='cat';
+let view='date';
 function grouped(list,row){
- if(tab!=='expense'&&tab!=='bills')return list.map(row).join('');
+ if((tab!=='expense'&&tab!=='bills')||view==='date')return list.map(row).join('');
  const g={};
  list.forEach(i=>(g[view==='cat'?i.cat||'Other':(i.date||'').slice(0,7)]??=[]).push(i));
  return Object.entries(g).sort((a,b)=>view==='cat'?sum(b[1])-sum(a[1]):b[0].localeCompare(a[0])).map(([k,a])=>`<details open><summary><span title="${esc(k)}">${view==='cat'?esc(k):k?new Date(k+'-01T00:00').toLocaleDateString('en-IN',{month:'short',year:'numeric'}):'—'}</span><span>${inr(sum(a))}</span></summary>${a.map(row).join('')}</details>`).join('');
@@ -152,6 +157,8 @@ function draw(){
  if(todo&&who!=='All')list=list.filter(i=>i.who===who);
  const mine=list;
  if(tick&&status!=='All')list=list.filter(i=>!!i.done===(status==='Done'));
+ // newest spent date first; bills show the earliest due date first
+ list=[...list].sort((a,b)=>(tab==='bills'?1:-1)*(a.date||'').localeCompare(b.date||''));
  let label,big,extra='';
  if(tab==='expense'){
   const m=all.filter(i=>(i.date||'').startsWith(month)), c={};
@@ -169,7 +176,7 @@ function draw(){
  else{label=tab==='trip'?'Total outing budget':'Total invested';big=inr(sum(all));extra=`<small>${all.length} entries</small>`}
  const chips=(a,cur,g)=>`<div class="chips">${a.map(x=>`<button data-${g}="${x}" class="${x===cur?'sel':''}" aria-label="${x}" title="${x}">${dot(x)}${x}</button>`).join('')}</div>`;
  app.innerHTML=`<div class="head"><h1>${title}</h1><select data-me="1" aria-label="This phone belongs to" title="This phone belongs to">${['Raj','Vetri'].map(p=>`<option ${p===me()?'selected':''}>${p}</option>`).join('')}</select><button data-lock="1" aria-label="Lock" title="Lock">🔒</button></div><div class="hero"><small>${label}</small><b>${big}</b>${extra}</div>
- ${tab==='expense'||tab==='bills'?`<div class="chips">${[['cat','🏷️','By category'],['month','📅','By month']].map(([v,c,l])=>`<button data-view="${v}" class="${v===view?'sel':''}" aria-label="${l}" title="${l}">${l}</button>`).join('')}</div>`:''}
+ ${tab==='expense'||tab==='bills'?`<div class="chips">${[['date','','By date'],['cat','🏷️','By category'],['month','📅','By month']].map(([v,c,l])=>`<button data-view="${v}" class="${v===view?'sel':''}" aria-label="${l}" title="${l}">${l}</button>`).join('')}</div>`:''}
  ${todo?chips(['All','Raj','Vetri','Common'],who,'who'):''}${tick?chips(['Pending','Done','All'],status,'st'):''}
  ${grouped(list,i=>`<div class="row ${i.done?'done':''} ${tab==='bills'&&!i.done&&i.date<=today()?'due':''}">
  ${tick?`<button class="tick" data-tick="${i.id}" aria-label="${i.done?'Mark pending':'Mark done'}">${i.done?'✓':''}</button>`:''}
@@ -187,14 +194,15 @@ function quick(t){
  const d=$('dialog'), money=t==='expense', types=M.find(m=>m[0]===t)[2][money?1:0].opts;
  const pick=(n,a,cur,label)=>`<div class="pick">${a.map(o=>`<label><input type="radio" name="${n}" value="${o}" ${o===cur?'checked':''}><span title="${o}">${label(o)}</span></label>`).join('')}</div>`;
  const who=money?['Raj','Vetri','Common']:['Raj','Vetri'];
- d.innerHTML=`<form><div class="head"><h1>Add ${NAME[t]}</h1><button type="button" data-close="1" aria-label="Cancel" title="Cancel">✕</button></div>${pick('who',who,who.includes(me())?me():'Raj',o=>dot(o)+o)}
+ d.innerHTML=`<form><div class="head"><h1>Add ${NAME[t]}</h1><button class="primary" aria-label="Save" title="Save">✓</button><button type="button" data-close="1" aria-label="Cancel" title="Cancel">✕</button></div>${pick('who',who,who.includes(me())?me():'Raj',o=>dot(o)+o)}
  ${money?'<input name="amount" type="number" step="any" min="1" inputmode="decimal" placeholder="₹ Amount" aria-label="Amount" required>':pick('mins',['10','15','30','60','120'],'30',o=>o+'m')}
  <input name="title" placeholder="Note (optional)" aria-label="Note">
- <div class="tiles">${types.map(o=>`<button name="cat" value="${o}"><i>${IC[o]||'📦'}</i>${o}</button>`).join('')}</div></form>`;
+ <input name="date" type="date" value="${today()}" required aria-label="Date">
+ <div class="tiles">${types.map(o=>`<label><input type="radio" name="cat" value="${o}" required><span><i>${IC[o]||'📦'}</i>${o}</span></label>`).join('')}</div></form>`;
  d.querySelector('form').onsubmit=async e=>{
   e.preventDefault();
-  const cat=e.submitter?.value;if(!cat)return;
-  const v={...Object.fromEntries(new FormData(e.target)),cat,date:today(),id:crypto.randomUUID(),at:Date.now()};
+  const cat=new FormData(e.target).get('cat');if(!cat)return;
+  const v={...Object.fromEntries(new FormData(e.target)),cat,id:crypto.randomUUID(),at:Date.now()};
   if(['Junk','Diet'].includes(cat))delete v.mins;
   await save(x=>(x[t]??=[]).push(v));
  };
