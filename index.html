@@ -96,7 +96,7 @@ const inr=n=>'₹'+(+n||0).toLocaleString('en-IN');
 // Add a new section here: [key, title, fields]
 const F=(k,l,type='text',opts)=>({k,l,type,opts});
 const M=[
-['expense','Expenses',[F('title','What was it for?'),F('cat','Category','select',['Groceries','Food','Fuel','Utilities','Shopping','Health','Other']),F('amount','Amount (₹)','number'),F('who','Paid by','select',['Raj','Vetri','Common']),F('date','Date','date')]],
+['expense','Expenses',[F('title','What was it for?'),F('cat','Category','select',['Groceries','Food','Fuel','Utilities','Shopping','Personal care','Health','Other']),F('amount','Amount (₹)','number'),F('who','Paid by','select',['Raj','Vetri','Common']),F('date','Date','date')]],
 ['todo','Tasks',[F('title','Task'),F('who','Assigned to','select',['Raj','Vetri','Common'])]],
 ['trip','Outings',[F('title','Where to?'),F('kind','Type','select',['Trip','Temple','Cinema','Other']),F('date','Date','date'),F('amount','Estimated budget','number'),F('note','Notes')]],
 ['invest','Investments',[F('title','Investment name'),F('note','Type (FD, SIP, gold and so on)'),F('amount','Invested amount','number'),F('date','Date','date')]],
@@ -138,7 +138,7 @@ async function save(change){
  finally{busy=false}
 }
 const NAME={health:'health entry',bucket:'bucket item',wish:'wish',expense:'expense',todo:'task',trip:'outing',invest:'investment',bills:'bill'};
-const IC={Exercise:'🏋️',Meditation:'🧘',Breathing:'🌬️','Screen time':'📱','Good content':'👍','Unwanted content':'👎',Diet:'🥗',Walking:'🚶',Sitting:'🪑',Lying:'🛌',Junk:'🍟',Electricity:'💡',Water:'🚰',Gas:'🔥',Internet:'🌐',Mobile:'📱',Rent:'🏠',Insurance:'🛡️',School:'🎓',Trip:'🧳',Temple:'🛕',Cinema:'🎬',All:'👨‍👩‍👧',Raj:'🔵',Vetri:'🟢',Common:'🤝',Pending:'⏳',Done:'✅',Groceries:'🛒',Food:'🍽️',Fuel:'⛽',Utilities:'💡',Shopping:'🛍️',Health:'💊',Other:'📦'};
+const IC={'Personal care':'🧴',Exercise:'🏋️',Meditation:'🧘',Breathing:'🌬️','Screen time':'📱','Good content':'👍','Unwanted content':'👎',Diet:'🥗',Walking:'🚶',Sitting:'🪑',Lying:'🛌',Junk:'🍟',Electricity:'💡',Water:'🚰',Gas:'🔥',Internet:'🌐',Mobile:'📱',Rent:'🏠',Insurance:'🛡️',School:'🎓',Trip:'🧳',Temple:'🛕',Cinema:'🎬',All:'👨‍👩‍👧',Raj:'🔵',Vetri:'🟢',Common:'🤝',Pending:'⏳',Done:'✅',Groceries:'🛒',Food:'🍽️',Fuel:'⛽',Utilities:'💡',Shopping:'🛍️',Health:'💊',Other:'📦'};
 const FI={mins:'⏱️',kind:'🧭',title:'✏️',cat:'🏷️',who:'👤',date:'📅',amount:'💰',note:'📝'};
 const NAV={expense:'Spend',todo:'Tasks',trip:'Outing',invest:'Invest',bucket:'Bucket',wish:'Wish',health:'Health',bills:'Bills'};
 const ICON={health:'❤️',bucket:'🎯',wish:'🎁',expense:'💳',todo:'✅',trip:'✈️',invest:'📈',bills:'🧾'};
