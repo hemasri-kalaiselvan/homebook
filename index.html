@@ -78,6 +78,15 @@ h1:has(+#f){text-align:center;margin-top:22vh}
 .tiles :checked+span{background:var(--accent);color:var(--on)}
 .tiles :focus-visible+span{outline:2px solid var(--accent)}
 .subs button{width:auto;margin:0;padding:5px 10px;border-radius:20px;font-size:13px}
+summary{justify-content:flex-start;align-items:center;gap:8px;background:color-mix(in srgb,var(--accent) 10%,var(--card));border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));border-radius:10px;padding:7px 10px;margin-bottom:4px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:7px;height:7px;flex:none;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .15s}
+details[open]>summary::before{transform:rotate(45deg)}
+summary span:last-child:not(:first-child){margin-left:auto}
+.pick.subs:empty{display:none}
+.pick.subs{margin:8px 0 0;padding:8px;border-top:3px solid var(--accent);border-radius:8px;background:color-mix(in srgb,var(--accent) 12%,var(--card))}
+.subs::before{content:"Tap to fill the note";width:100%;font-size:12px;font-weight:600;color:var(--accent)}
+.subs button{border:1px dashed var(--accent);color:var(--accent);font-weight:400;border-radius:6px}
 </style>
 </head>
 <body>
@@ -139,7 +148,7 @@ async function save(change){
  finally{busy=false}
 }
 const NAME={health:'health entry',bucket:'bucket item',wish:'wish',expense:'expense',todo:'task',trip:'outing',invest:'investment',bills:'bill'};
-const SUB={Utilities:['Ironing','Newspaper','Gas','Electricity','Mobile recharge','FASTag recharge'],Repairs:['Geyser','Washing machine','TV','Switch board']};
+const SUB={Fuel:['Bike','Car'],Utilities:['Ironing','Newspaper','Gas','Electricity','Mobile recharge','FASTag recharge'],Repairs:['Geyser','Washing machine','TV','Switch board','Fridge','Tap','Light']};
 const IC={'Repairs':'🔧','Personal care':'🧴',Exercise:'🏋️',Meditation:'🧘',Breathing:'🌬️','Screen time':'📱','Good content':'👍','Unwanted content':'👎',Diet:'🥗',Walking:'🚶',Sitting:'🪑',Lying:'🛌',Junk:'🍟',Electricity:'💡',Water:'🚰',Gas:'🔥',Internet:'🌐',Mobile:'📱',Rent:'🏠',Insurance:'🛡️',School:'🎓',Trip:'🧳',Temple:'🛕',Cinema:'🎬',All:'👨‍👩‍👧',Raj:'🔵',Vetri:'🟢',Common:'🤝',Pending:'⏳',Done:'✅',Groceries:'🛒',Food:'🍽️',Fuel:'⛽',Utilities:'💡',Shopping:'🛍️',Health:'💊',Other:'📦'};
 const FI={mins:'⏱️',kind:'🧭',title:'✏️',cat:'🏷️',who:'👤',date:'📅',amount:'💰',note:'📝'};
 const NAV={expense:'Spend',todo:'Tasks',trip:'Outing',invest:'Invest',bucket:'Bucket',wish:'Wish',health:'Health',bills:'Bills'};
