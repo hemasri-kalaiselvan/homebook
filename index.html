@@ -89,6 +89,13 @@ summary span:last-child:not(:first-child){margin-left:auto}
 .subs button{border:1px dashed var(--accent);color:var(--accent);font-weight:400;border-radius:6px}
 .info small.meta:has(>span:first-child:empty){grid-template-columns:0 1fr 1fr;column-gap:0}
 .row .map{flex:none;width:28px;text-align:center;text-decoration:none;font-size:15px;padding:4px 0}
+.labels{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:6px}
+.labels button{margin:0;padding:5px 2px;font-size:11.5px;line-height:1.25}
+.labels i{display:block;font-style:normal;font-size:20px}
+.labels b{display:block;font-size:13px}
+.labels .bad{background:#fee2e2;border-color:#dc2626;color:#991b1b}
+.labels .sel{outline:3px solid var(--accent)}
+.ask{align-items:center}.ask span{font-weight:800;font-size:13px}
 </style>
 </head>
 <body>
@@ -114,7 +121,7 @@ const M=[
 ['invest','Investments',[F('title','Investment name'),F('note','Type (FD, SIP, gold and so on)'),F('amount','Invested amount','number'),F('date','Date','date')]],
 ['bucket','Bucket list',[F('title','What do you want to do?'),F('who','For','select',['Raj','Vetri','Common']),F('note','Notes')]],
 ['wish','Wish list',[F('title','What do you wish to buy?'),F('who','For','select',['Raj','Vetri','Common']),F('amount','Expected price (₹)','number'),F('note','Notes')]],
-['health','Health',[F('cat','Type','select',['Diet','Walking','Exercise','Meditation','Breathing','Sitting','Lying','Screen time','Good content','Unwanted content','Junk']),F('who','Who','select',['Raj','Vetri']),F('title','Details'),F('mins','Minutes','number'),F('date','Date','date')]],
+['health','Health',[F('cat','Type','select',['Walking','Exercise','Meditation','Idle','Screen time','Junk','Fruits','Day time sleeping','Kayakalpa','புங்க இலை']),F('who','Who','select',['Raj','Vetri']),F('title','Details'),F('mins','Minutes','number'),F('date','Date','date')]],
 ['bills','Bills',[F('title','Bill name'),F('cat','Category','select',['Electricity','Water','Gas','Internet','Mobile','Rent','Insurance','School','Other']),F('amount','Amount (₹)','number'),F('date','Due date','date')]]
 ];
 const COL={Raj:'#2563eb',Vetri:'#ec4899',Common:'#16a34a'};
@@ -153,17 +160,35 @@ const NAME={health:'health entry',bucket:'bucket item',wish:'wish',expense:'expe
 const SUB={Fuel:['Bike','Car'],Utilities:['Ironing','Newspaper','Gas','Electricity','Mobile recharge','FASTag recharge'],Repairs:['Geyser','Washing machine','TV','Switch board','Fridge','Tap','Light']};
 // filter words for each list
 const WORDS={todo:['Pending','Completed'],trip:['Planned','Visited'],bills:['Due','Paid'],bucket:['To do','Done'],wish:['To buy','Bought']};
-const IC={'Repairs':'🔧','Personal care':'🧴',Exercise:'🏋️',Meditation:'🧘',Breathing:'🌬️','Screen time':'📱','Good content':'👍','Unwanted content':'👎',Diet:'🥗',Walking:'🚶',Sitting:'🪑',Lying:'🛌',Junk:'🍟',Electricity:'💡',Water:'🚰',Gas:'🔥',Internet:'🌐',Mobile:'📱',Rent:'🏠',Insurance:'🛡️',School:'🎓',Trip:'🧳',Temple:'🛕',Cinema:'🎬',All:'👨‍👩‍👧',Raj:'🔵',Vetri:'🟢',Common:'🤝',Pending:'⏳',Done:'✅',Groceries:'🛒',Food:'🍽️',Fuel:'⛽',Utilities:'💡',Shopping:'🛍️',Health:'💊',Other:'📦'};
+// health labels: ONCE are logged with one tap, the rest ask for minutes
+const BAD=['Idle','Screen time','Junk','Day time sleeping'], ONCE=['Junk','Fruits','Kayakalpa','புங்க இலை'], VETRI=['Kayakalpa','புங்க இலை'], MINS=['30','60','90','120'];
+let hp=null, per='Today', asking='';
+function healthPanel(all){
+ const p=hp||me(), d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);
+ const from=per==='Today'?today():per==='Week'?d.toLocaleDateString('en-CA'):today().slice(0,8)+'01';
+ const list=all.filter(i=>i.who===p&&i.date>=from&&i.date<=today());
+ const bar=(a,cur,key)=>`<div class="chips">${a.map(x=>`<button data-${key}="${x}" class="${x===cur?'sel':''}">${key==='hp'?dot(x):''}${x}</button>`).join('')}</div>`;
+ const labels=M.find(m=>m[0]==='health')[2][0].opts.filter(k=>p==='Vetri'||!VETRI.includes(k)).map(k=>{
+  const a=list.filter(i=>i.cat===k), n=a.reduce((t,i)=>t+(+i.mins||0),0);
+  return `<button data-h="${k}" class="${BAD.includes(k)?'bad':''} ${asking===k?'sel':''}"><i>${IC[k]}</i>${k}<b>${n?n+' min':a.length?a.length+'×':'–'}</b></button>`}).join('');
+ const ask=asking?`<div class="chips ask"><span>${asking}</span>${MINS.map(m=>`<button data-m="${m}">${m}m</button>`).join('')}</div>`:'';
+ return {list,html:bar(['Raj','Vetri'],p,'hp')+bar(['Today','Week','Month'],per,'per')+ask+`<div class="labels">${labels}</div>`};
+}
+const IC={'Idle':'🛋️','Day time sleeping':'😴','Fruits':'🍎','Kayakalpa':'🕉️','புங்க இலை':'🍃','Repairs':'🔧','Personal care':'🧴',Exercise:'🏋️',Meditation:'🧘',Breathing:'🌬️','Screen time':'📱','Good content':'👍','Unwanted content':'👎',Diet:'🥗',Walking:'🚶',Sitting:'🪑',Lying:'🛌',Junk:'🍟',Electricity:'💡',Water:'🚰',Gas:'🔥',Internet:'🌐',Mobile:'📱',Rent:'🏠',Insurance:'🛡️',School:'🎓',Trip:'🧳',Temple:'🛕',Cinema:'🎬',All:'👨‍👩‍👧',Raj:'🔵',Vetri:'🟢',Common:'🤝',Pending:'⏳',Done:'✅',Groceries:'🛒',Food:'🍽️',Fuel:'⛽',Utilities:'💡',Shopping:'🛍️',Health:'💊',Other:'📦'};
 const FI={mins:'⏱️',kind:'🧭',title:'✏️',cat:'🏷️',who:'👤',date:'📅',amount:'💰',note:'📝'};
 const NAV={expense:'Spend',todo:'Tasks',trip:'Outing',invest:'Invest',bucket:'Bucket',wish:'Wish',health:'Health',bills:'Bills'};
 const ICON={health:'❤️',bucket:'🎯',wish:'🎁',expense:'💳',todo:'✅',trip:'✈️',invest:'📈',bills:'🧾'};
 const sum=a=>a.reduce((s,i)=>s+(+i.amount||0),0);
 let view='date';
+const shown={}; // remembers what you opened or closed until the page is reloaded
+document.addEventListener('toggle',e=>{if(e.target.dataset?.k)shown[e.target.dataset.k]=e.target.open},true);
 function grouped(list,row){
+ const now=today().slice(0,7);
+ if(tab==='expense'&&view==='date')list=list.filter(i=>(i.date||'').startsWith(now));
  if((tab!=='expense'&&tab!=='bills')||view==='date')return list.map(row).join('');
  const g={};
  list.forEach(i=>(g[view==='cat'?i.cat||'Other':(i.date||'').slice(0,7)]??=[]).push(i));
- return Object.entries(g).sort((a,b)=>view==='cat'?sum(b[1])-sum(a[1]):b[0].localeCompare(a[0])).map(([k,a])=>`<details open><summary><span title="${esc(k)}">${view==='cat'?esc(k):k?new Date(k+'-01T00:00').toLocaleDateString('en-IN',{month:'short',year:'numeric'}):'—'}</span><span>${inr(sum(a))}</span></summary>${a.map(row).join('')}</details>`).join('');
+ return Object.entries(g).sort((a,b)=>view==='cat'?sum(b[1])-sum(a[1]):b[0].localeCompare(a[0])).map(([k,a])=>`<details data-k="${esc(tab+view+k)}" ${shown[tab+view+k]??(view==='month'&&k===now)?'open':''}><summary><span title="${esc(k)}">${view==='cat'?esc(k):k?new Date(k+'-01T00:00').toLocaleDateString('en-IN',{month:'short',year:'numeric'}):'—'}</span><span>${inr(sum(a))}</span></summary>${a.map(row).join('')}</details>`).join('');
 }
 function draw(){
  const [,title]=M.find(m=>m[0]===tab), todo=tab==='todo', tick=todo||['trip','bills','bucket','wish'].includes(tab);
@@ -182,19 +207,17 @@ function draw(){
   extra='<div class="tops">'+Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>`<div><small title="${esc(k)}">${esc(k)} ${inr(v)}</small><div class="bar"><i style="width:${100*v/(sum(m)||1)}%"></i></div></div>`).join('')+'</div>';
  }else if(todo){label='Pending tasks';big=mine.filter(i=>!i.done).length;extra=`<small>${mine.filter(i=>i.done).length} done</small>`}
  else if(tab==='bills'){const p=all.filter(i=>!i.done);label='Bills to pay';big=inr(sum(p));extra=`<small>${p.filter(i=>i.date<=today()).length} due</small>`}
- else if(tab==='health'){label='Health';big='Today';extra='<div class="people">'+['Raj','Vetri'].map(p=>{
-  const d=all.filter(i=>i.who===p&&i.date===today());
-  const lines=M.find(m=>m[0]==='health')[2][0].opts.map(k=>{const a=d.filter(i=>i.cat===k);if(!a.length)return '';const n=a.reduce((s,i)=>s+(+i.mins||0),0);return `<div class="stat"><span>${k}</span><b>${n?n+' min':a.length+'×'}</b></div>`}).join('');
-  return `<div class="person"><strong>${dot(p)}${p}</strong>${lines||'<small>Nothing logged yet</small>'}</div>`}).join('')+'</div>'}
+ else if(tab==='health'){const h=healthPanel(all);list=h.list.sort((a,b)=>b.date.localeCompare(a.date));extra=h.html}
   else if(tab==='bucket'){label='Yet to do';big=all.filter(i=>!i.done).length;extra=`<small>${all.filter(i=>i.done).length} done</small>`}
  else if(tab==='wish'){const p=all.filter(i=>!i.done);label='Cost of pending wishes';big=inr(sum(p));extra=`<small>${p.length} pending</small>`}
  else{label=tab==='trip'?'Total outing budget':'Total invested';big=inr(sum(all));extra=`<small>${tab==='trip'?all.filter(i=>!i.done).length+' planned · '+all.filter(i=>i.done).length+' visited':all.length+' entries'}</small>`}
  const word=(x,g)=>g==='st'&&x!=='All'?WORDS[tab][x==='Done'?1:0]:x;
  const chips=(a,cur,g)=>`<div class="chips">${a.map(x=>`<button data-${g}="${x}" class="${x===cur?'sel':''}" aria-label="${word(x,g)}" title="${word(x,g)}">${dot(x)}${word(x,g)}</button>`).join('')}</div>`;
- app.innerHTML=`<div class="head"><h1>${title}</h1><select data-me="1" aria-label="This phone belongs to" title="This phone belongs to">${['Raj','Vetri'].map(p=>`<option ${p===me()?'selected':''}>${p}</option>`).join('')}</select><button data-lock="1" aria-label="Lock" title="Lock">🔒</button></div><div class="hero"><small>${label}</small><b>${big}</b>${extra}</div>
+ document.body.style.background=tab==='health'?((hp||me())==='Vetri'?'#fbcfe8':'#bfdbfe'):'';
+ app.innerHTML=`<div class="head"><h1>${title}</h1><select data-me="1" aria-label="This phone belongs to" title="This phone belongs to">${['Raj','Vetri'].map(p=>`<option ${p===me()?'selected':''}>${p}</option>`).join('')}</select><button data-lock="1" aria-label="Lock" title="Lock">🔒</button></div>${tab==='health'?extra:`<div class="hero"><small>${label}</small><b>${big}</b>${extra}</div>`}
  ${tab==='expense'||tab==='bills'?`<div class="chips">${[['date','','By date'],['cat','🏷️','By category'],['month','📅','By month']].map(([v,c,l])=>`<button data-view="${v}" class="${v===view?'sel':''}" aria-label="${l}" title="${l}">${l}</button>`).join('')}</div>`:''}
  ${todo?chips(['All','Raj','Vetri','Common'],who,'who'):''}${tick?chips(['Pending','Done','All'],status,'st'):''}
- ${grouped(list,i=>`<div class="row ${i.done?'done':''} ${tab==='bills'&&!i.done&&i.date<=today()?'due':''}">
+ ${grouped(list,i=>`<div class="row ${tab==='health'&&BAD.includes(i.cat)?'due':''} ${i.done?'done':''} ${tab==='bills'&&!i.done&&i.date<=today()?'due':''}">
  ${tick?`<button class="tick" data-tick="${i.id}" aria-label="${i.done?'Mark pending':'Mark done'}">${i.done?'✓':''}</button>`:''}
  ${IC[i.cat]||IC[i.kind]?`<span class="ico" title="${esc(i.cat||i.kind)}">${IC[i.cat]||IC[i.kind]}</span>`:''}<div class="info" data-edit="${i.id}" tabindex="0"><b>${esc(i.title||i.cat)}</b>
  <small class="meta"><span title="${esc(i.who||'')}" aria-label="${esc(i.who||'')}">${dot(i.who)}</span><span title="Added">🕒 ${short(i.at)}</span>${i.done?`<span title="Done">✅ ${short(i.done)}</span>`:''}</small>
@@ -212,7 +235,7 @@ function quick(t){
  const pick=(n,a,cur,label)=>`<div class="pick">${a.map(o=>`<label><input type="radio" name="${n}" value="${o}" ${o===cur?'checked':''}><span title="${o}">${label(o)}</span></label>`).join('')}</div>`;
  const who=money?['Raj','Vetri','Common']:['Raj','Vetri'];
  d.innerHTML=`<form><div class="head"><h1>Add ${NAME[t]}</h1><button class="primary" aria-label="Save" title="Save">✓</button><button type="button" data-close="1" aria-label="Cancel" title="Cancel">✕</button></div>${pick('who',who,who.includes(me())?me():'Raj',o=>dot(o)+o)}
- ${money?'<input name="amount" type="number" step="any" min="1" inputmode="decimal" placeholder="₹ Amount" aria-label="Amount" required>':pick('mins',['10','15','30','60','120'],'30',o=>o+'m')}
+ ${money?'<input name="amount" type="number" step="any" min="1" inputmode="decimal" placeholder="₹ Amount" aria-label="Amount" required>':pick('mins',MINS,'30',o=>o+'m')}
  <input name="title" placeholder="Note (optional)" aria-label="Note">
  <input name="date" type="date" value="${today()}" required aria-label="Date">
  <div class="tiles">${types.map(o=>`<label><input type="radio" name="cat" value="${o}" required><span><i>${IC[o]||'📦'}</i>${o}</span></label>`).join('')}</div><div class="pick subs"></div></form>`;
@@ -220,7 +243,7 @@ function quick(t){
   e.preventDefault();
   const cat=new FormData(e.target).get('cat');if(!cat)return;
   const v={...Object.fromEntries(new FormData(e.target)),cat,id:crypto.randomUUID(),at:Date.now()};
-  if(['Junk','Diet'].includes(cat))delete v.mins;
+  if(ONCE.includes(cat))delete v.mins;
   await save(x=>(x[t]??=[]).push(v));
  };
  d.querySelector('form').onchange=e=>{if(e.target.name==='cat')d.querySelector('.subs').innerHTML=(SUB[e.target.value]||[]).map(o=>`<button type="button" data-sub="${o}">${o}</button>`).join('')};
@@ -233,7 +256,7 @@ function sheet(id){
  const t=tab,[,title,fields]=M.find(m=>m[0]===t), old=(db[t]||[]).find(i=>i.id===id)||{}, d=$('dialog');
  d.innerHTML=`<form><div class="head"><h1>${id?'Edit':'Add'} ${NAME[t]}</h1><button class="primary" aria-label="Save" title="Save">✓</button><button type="button" data-close="1" aria-label="Cancel" title="Cancel">✕</button></div>${fields.map(f=>{
   const v=old[f.k]??(f.k==='kind'?'Temple':f.type==='date'?(t==='trip'?'':today()):f.k==='who'?(who!=='All'&&f.opts.includes(who)?who:me()):'');
-  return `<label title="${f.l}">${f.l}${f.type==='select'?`<select name="${f.k}" aria-label="${f.l}">${f.opts.map(o=>`<option value="${o}" ${o===v?'selected':''}>${o}</option>`).join('')}</select>`:`<input name="${f.k}" aria-label="${f.l}" placeholder="${f.l}" type="${f.type}" step="any" value="${esc(v)}" ${f.k==='title'&&t!=='health'&&t!=='expense'?'required':''}>`}</label>`}).join('')}</form>`;
+  return `<label title="${f.l}">${f.l}${f.type==='select'?`<select name="${f.k}" aria-label="${f.l}">${[...f.opts,...(v&&!f.opts.includes(v)?[v]:[])].map(o=>`<option value="${o}" ${o===v?'selected':''}>${o}</option>`).join('')}</select>`:`<input name="${f.k}" aria-label="${f.l}" placeholder="${f.l}" type="${f.type}" step="any" value="${esc(v)}" ${f.k==='title'&&t!=='health'&&t!=='expense'?'required':''}>`}</label>`}).join('')}</form>`;
  const newId=id||crypto.randomUUID(), at=old.at||Date.now();
  d.querySelector('form').onsubmit=async e=>{
   e.preventDefault();
@@ -249,12 +272,17 @@ function sheet(id){
  d.showModal();
  if(!id)d.querySelector('form>label input, form>label select')?.focus();
 }
-app.onchange=e=>{if(e.target.dataset.me)me(e.target.value)};
+app.onchange=e=>{if(e.target.dataset.me){me(e.target.value);hp=null;draw()}};
 app.onclick=e=>{
- const b=e.target.closest('[data-view],[data-tab],[data-who],[data-st],[data-tick],[data-del],[data-edit],[data-add],[data-close],[data-lock]');
+ const b=e.target.closest('[data-view],[data-tab],[data-who],[data-st],[data-tick],[data-del],[data-edit],[data-add],[data-close],[data-lock],[data-hp],[data-per],[data-h],[data-m]');
  if(!b)return;
  const d=b.dataset,t=tab;
- if(d.lock){store('readwrite',s=>s.delete('key')).finally(()=>location.reload())}
+ const log=(cat,mins)=>{asking='';const v={id:crypto.randomUUID(),cat,who:hp||me(),date:today(),at:Date.now(),title:'',...(mins&&{mins})};save(x=>(x.health??=[]).push(v))};
+ if(d.hp){hp=d.hp;asking='';draw()}
+ else if(d.per){per=d.per;draw()}
+ else if(d.h){if(ONCE.includes(d.h))log(d.h);else{asking=asking===d.h?'':d.h;draw()}}
+ else if(d.m)log(asking,d.m);
+ else if(d.lock){store('readwrite',s=>s.delete('key')).finally(()=>location.reload())}
  else if(d.tab){tab=d.tab;status='Pending';draw();scrollTo(0,0)}
  else if(d.view){view=d.view;draw()}
  else if(d.who){who=d.who;draw()}
