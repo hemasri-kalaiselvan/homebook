@@ -7,77 +7,62 @@
 <title>HomeBook</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
 <style>
-:root{--bg:#f4f5fb;--card:#fff;--ink:#181a35;--mute:#6b6e8c;--line:#e4e5f0;--accent:#4338ca;--on:#fff;--flag:#c2255c;--ok:#0c8a68;color-scheme:light}
+:root{--bg:#f4f5fb;--card:#fff;--ink:#181a35;--mute:#606380;--line:#e4e5f0;--accent:#4338ca;--on:#fff;--flag:#c2255c;--ok:#0c8a68;color-scheme:light}
 *{box-sizing:border-box}
-body{margin:0 auto;max-width:560px;padding:20px 16px 160px;background:var(--bg);color:var(--ink);font:15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif}
-h1{font-size:28px;font-weight:800;letter-spacing:-.02em;margin:0 0 14px}
-input,select,button,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:13px;width:100%;margin-bottom:10px}
-button{cursor:pointer;font-weight:600}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+body{margin:0 auto;max-width:560px;padding:8px 8px calc(112px + env(safe-area-inset-bottom));background:var(--bg);color:var(--ink);font:14px/1.35 "Plus Jakarta Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1{font-size:17px;font-weight:800;margin:0 0 6px}
+input,select,button,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:7px 10px;width:100%;margin-bottom:6px}
+input,select,textarea{font-size:16px}
+button{cursor:pointer;font-weight:600;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .primary{background:var(--accent);color:var(--on);border:0}
-.hero{background:linear-gradient(135deg,#312e81,#5b4be0);color:#fff;border-radius:24px;padding:22px;margin-bottom:16px;box-shadow:0 14px 30px -14px #4338ca}
-.hero b{display:block;font-size:34px;font-weight:800;letter-spacing:-.02em}
-.bar{height:6px;border-radius:6px;background:#fff3;margin:2px 0 8px}.bar i{display:block;height:6px;border-radius:6px;background:#fff}
+.hero{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;background:linear-gradient(135deg,#312e81,#4f3fd0);color:#fff;border-radius:12px;padding:8px 12px;margin-bottom:6px}
+.hero>b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.hero>small:last-child{margin-left:auto}
 .hero small{color:#fffd}
-.chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:10px}
-.chips button{width:auto;margin:0;padding:7px 16px;border-radius:30px}
+.tops,.people{width:100%;display:grid;gap:8px;grid-template-columns:repeat(3,1fr)}
+.people{grid-template-columns:1fr 1fr}
+.bar{height:3px;border-radius:3px;background:#fff3}.bar i{display:block;height:3px;border-radius:3px;background:#fff}
+.person{background:#ffffff1f;border-radius:8px;padding:4px 8px;font-size:12px}
+.stat{display:flex;justify-content:space-between;gap:4px}
+.chips{display:flex;gap:4px;overflow-x:auto;margin-bottom:5px}
+.chips button{flex:1 0 auto;width:auto;margin:0;padding:4px 9px;border-radius:20px;font-size:12px}
 .chips .sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.row{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px}
+.row{display:flex;gap:7px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px 8px;margin-bottom:4px}
+.row.due{border-color:var(--flag)}
 .row .info{flex:1;min-width:0;overflow-wrap:anywhere;cursor:pointer}
-.row .amt{font-weight:800;white-space:nowrap}
-.row button{width:34px;height:34px;flex:none;margin:0;padding:0;border-radius:50%}
-.row .tick{border:2px solid var(--accent);background:none}
+.row .amt{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.row button{width:28px;height:28px;flex:none;margin:0;padding:0;border-radius:50%}
+.row .tick{width:24px;height:24px;border:2px solid var(--accent);background:none}
 .done .tick{background:var(--ok);border-color:var(--ok);color:#fff}
 .done .info b{text-decoration:line-through;color:var(--mute)}
-.row .del{width:auto;min-width:34px;padding:0 6px;border:0;border-radius:20px;color:var(--mute);background:none}
-small{display:block;color:var(--mute);font-size:12px}
-small.stamp{font-size:10.5px;opacity:.85}
-.ico{font-size:22px}
-.due{border-color:var(--flag)}
-.fab{position:fixed;right:max(16px,calc(50% - 264px));bottom:calc(84px + env(safe-area-inset-bottom));width:auto;padding:15px 24px;border-radius:40px;box-shadow:0 10px 24px -8px #0007}
-dialog{width:min(560px,100%);max-width:100%;margin:auto auto 0;border:0;border-radius:24px 24px 0 0;padding:20px;background:var(--bg);color:var(--ink);max-height:90vh}
-dialog::backdrop{background:#0008}
-label{display:block;font-size:12px;color:var(--mute)}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
-nav button{border:0;margin:0;background:none;font-size:11px;padding:6px 0;max-width:110px;color:var(--mute)}
-nav span{display:block;font-size:20px}
+.row .edit,.row .del{border:0;background:none;font-size:13px}
+small{display:block;color:var(--mute);font-size:11.5px}
+.info small{display:inline;margin-right:6px}
+small.stamp{font-size:10.5px}.stamp br{display:none}
+.ico{font-size:17px;flex:none;width:22px;text-align:center}
+summary{display:flex;justify-content:space-between;font-weight:800;font-size:14px;padding:4px;cursor:pointer;list-style:none}
+.fab{position:fixed;right:max(10px,calc(50% - 270px));bottom:calc(56px + env(safe-area-inset-bottom));width:48px;height:48px;padding:0;border-radius:16px;font-size:30px;line-height:1;font-weight:400;box-shadow:0 8px 18px -8px #0008}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding:3px 2px calc(3px + env(safe-area-inset-bottom))}
+nav button{border:0;margin:0;background:none;font-size:10px;padding:2px 0;max-width:70px;color:var(--mute)}
+nav span{display:block;font-size:18px}
 nav .sel{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
-#msg{position:fixed;top:10px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:30px;z-index:5;width:max-content;max-width:92%;margin:0}
-#msg:empty{display:none}
-textarea{height:120px}
-/* polish */
-body{-webkit-font-smoothing:antialiased;background:radial-gradient(120% 40% at 50% 0,color-mix(in srgb,var(--accent) 14%,var(--bg)),var(--bg)) fixed}
-button{-webkit-tap-highlight-color:transparent;transition:transform .12s,background-color .2s}
-button:active{transform:scale(.95)}
-input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent);outline:0}
-.hero{position:relative;overflow:hidden;padding:26px}
-.hero:after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;right:-60px;top:-80px;background:#ffffff1c;pointer-events:none}
-.hero b{font-size:40px;font-variant-numeric:tabular-nums}
-.chips button{font-size:18px;padding:7px 18px}
-.row{border-color:transparent;box-shadow:0 1px 2px #1a1c4310,0 8px 20px -14px #1a1c4355}
-.row.due{border-color:var(--flag)}
-.ico{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:14px;background:color-mix(in srgb,var(--accent) 11%,transparent)}
-.amt{font-variant-numeric:tabular-nums}
-.fab{font-size:38px;line-height:1;font-weight:400;width:60px;height:60px;padding:0;border-radius:20px;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff}
-nav{background:color-mix(in srgb,var(--card) 85%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
-nav button{border-radius:16px}
-nav span{font-size:24px}
-dialog[open]{animation:up .25s ease-out}
-@keyframes up{from{transform:translateY(40px);opacity:0}}
-#f{max-width:320px;margin:0 auto;text-align:center}
-h1:has(+#f){text-align:center;margin-top:22vh}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-summary{display:flex;justify-content:space-between;font-weight:800;font-size:17px;padding:10px 4px;cursor:pointer;list-style:none}
-.pick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+dialog{width:min(560px,100%);max-width:100%;margin:auto auto 0;border:0;border-radius:16px 16px 0 0;padding:10px;background:var(--bg);color:var(--ink);max-height:90vh}
+dialog::backdrop{background:#0008}
+label{display:block;font-size:11.5px;color:var(--mute)}
+.pick{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
 .pick input{position:absolute;opacity:0;width:1px}
-.pick span{display:block;padding:9px 14px;border-radius:30px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px}
+.pick span{display:block;padding:5px 11px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13px}
 .pick :checked+span{background:var(--accent);color:var(--on)}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
-.tiles button{margin:0;padding:10px 2px;font-size:11px}
-.tiles i{display:block;font-style:normal;font-size:26px}
-.person{background:#ffffff1f;border-radius:16px;padding:12px 14px;margin-top:10px}
-.stat{display:flex;justify-content:space-between;padding:3px 0}.stat b{font-size:15px;display:inline}
-nav button{font-size:10px}nav span{font-size:21px}
+.pick :focus-visible+span{outline:2px solid var(--accent)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:6px}
+.tiles button{margin:0;padding:4px 2px;font-size:11px}
+.tiles i{display:block;font-style:normal;font-size:20px}
+#msg{position:fixed;top:8px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:6px 14px;border-radius:20px;z-index:5;width:max-content;max-width:92%;margin:0}
+#msg:empty{display:none}
+textarea{height:100px}
+#f{max-width:280px;margin:0 auto;text-align:center}
+h1:has(+#f){text-align:center;margin-top:22vh}
 </style>
 </head>
 <body>
@@ -146,7 +131,7 @@ function grouped(list,row){
  if(tab!=='expense'&&tab!=='bills')return list.map(row).join('');
  const g={};
  list.forEach(i=>(g[view==='cat'?i.cat||'Other':(i.date||'').slice(0,7)]??=[]).push(i));
- return Object.entries(g).sort((a,b)=>view==='cat'?sum(b[1])-sum(a[1]):b[0].localeCompare(a[0])).map(([k,a])=>`<details open><summary><span title="${esc(k)}">${view==='cat'?IC[k]||'📦':k?new Date(k+'-01T00:00').toLocaleDateString('en-IN',{month:'short',year:'numeric'}):'—'}</span><span>${inr(sum(a))}</span></summary>${a.map(row).join('')}</details>`).join('');
+ return Object.entries(g).sort((a,b)=>view==='cat'?sum(b[1])-sum(a[1]):b[0].localeCompare(a[0])).map(([k,a])=>`<details open><summary><span title="${esc(k)}">${view==='cat'?esc(k):k?new Date(k+'-01T00:00').toLocaleDateString('en-IN',{month:'short',year:'numeric'}):'—'}</span><span>${inr(sum(a))}</span></summary>${a.map(row).join('')}</details>`).join('');
 }
 function draw(){
  const [,title]=M.find(m=>m[0]===tab), todo=tab==='todo', tick=todo||['bills','bucket','wish'].includes(tab);
@@ -160,26 +145,27 @@ function draw(){
   const m=all.filter(i=>(i.date||'').startsWith(month)), c={};
   m.forEach(i=>c[i.cat||'Other']=(c[i.cat||'Other']||0)+(+i.amount||0));
   label='Spent this month';big=inr(sum(m));
-  extra=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>`<small title="${esc(k)}">${IC[k]||'📦'} ${inr(v)}</small><div class="bar"><i style="width:${100*v/(sum(m)||1)}%"></i></div>`).join('');
- }else if(todo){label='Pending tasks';big=mine.filter(i=>!i.done).length;extra=`<small>✅ ${mine.filter(i=>i.done).length}</small>`}
- else if(tab==='bills'){const p=all.filter(i=>!i.done);label='Bills to pay';big=inr(sum(p));extra=`<small>⚠️ ${p.filter(i=>i.date<=today()).length}</small>`}
- else if(tab==='health'){label='Health';big='Today';extra=['Raj','Vetri'].map(p=>{
+  extra='<div class="tops">'+Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>`<div><small title="${esc(k)}">${esc(k)} ${inr(v)}</small><div class="bar"><i style="width:${100*v/(sum(m)||1)}%"></i></div></div>`).join('')+'</div>';
+ }else if(todo){label='Pending tasks';big=mine.filter(i=>!i.done).length;extra=`<small>${mine.filter(i=>i.done).length} done</small>`}
+ else if(tab==='bills'){const p=all.filter(i=>!i.done);label='Bills to pay';big=inr(sum(p));extra=`<small>${p.filter(i=>i.date<=today()).length} due</small>`}
+ else if(tab==='health'){label='Health';big='Today';extra='<div class="people">'+['Raj','Vetri'].map(p=>{
   const d=all.filter(i=>i.who===p&&i.date===today());
-  const lines=M.find(m=>m[0]==='health')[2][0].opts.map(k=>{const a=d.filter(i=>i.cat===k);if(!a.length)return '';const n=a.reduce((s,i)=>s+(+i.mins||0),0);return `<div class="stat"><span>${IC[k]} ${k}</span><b>${n?n+' min':a.length+'×'}</b></div>`}).join('');
-  return `<div class="person"><strong>${p}</strong>${lines||'<small>Nothing logged yet</small>'}</div>`}).join('')}
-  else if(tab==='bucket'){label='Yet to do';big=all.filter(i=>!i.done).length;extra=`<small>✅ ${all.filter(i=>i.done).length}</small>`}
- else if(tab==='wish'){const p=all.filter(i=>!i.done);label='Cost of pending wishes';big=inr(sum(p));extra=`<small>⏳ ${p.length}</small>`}
- else{label=tab==='trip'?'Total outing budget':'Total invested';big=inr(sum(all));extra=`<small>🗂️ ${all.length}</small>`}
- const chips=(a,cur,g)=>`<div class="chips">${a.map(x=>`<button data-${g}="${x}" class="${x===cur?'sel':''}" aria-label="${x}" title="${x}">${g==='st'&&x==='All'?'📋':IC[x]} ${x}</button>`).join('')}</div>`;
- app.innerHTML=`<h1>${ICON[tab]} ${title}</h1><div class="hero"><small>${label}</small><b>${big}</b>${extra}</div>
- ${tab==='expense'||tab==='bills'?`<div class="chips">${[['cat','🏷️','By category'],['month','📅','By month']].map(([v,c,l])=>`<button data-view="${v}" class="${v===view?'sel':''}" aria-label="${l}" title="${l}">${c} ${l}</button>`).join('')}</div>`:''}
+  const lines=M.find(m=>m[0]==='health')[2][0].opts.map(k=>{const a=d.filter(i=>i.cat===k);if(!a.length)return '';const n=a.reduce((s,i)=>s+(+i.mins||0),0);return `<div class="stat"><span>${k}</span><b>${n?n+' min':a.length+'×'}</b></div>`}).join('');
+  return `<div class="person"><strong>${p}</strong>${lines||'<small>Nothing logged yet</small>'}</div>`}).join('')+'</div>'}
+  else if(tab==='bucket'){label='Yet to do';big=all.filter(i=>!i.done).length;extra=`<small>${all.filter(i=>i.done).length} done</small>`}
+ else if(tab==='wish'){const p=all.filter(i=>!i.done);label='Cost of pending wishes';big=inr(sum(p));extra=`<small>${p.length} pending</small>`}
+ else{label=tab==='trip'?'Total outing budget':'Total invested';big=inr(sum(all));extra=`<small>${all.length} entries</small>`}
+ const chips=(a,cur,g)=>`<div class="chips">${a.map(x=>`<button data-${g}="${x}" class="${x===cur?'sel':''}" aria-label="${x}" title="${x}">${x}</button>`).join('')}</div>`;
+ app.innerHTML=`<h1>${title}</h1><div class="hero"><small>${label}</small><b>${big}</b>${extra}</div>
+ ${tab==='expense'||tab==='bills'?`<div class="chips">${[['cat','🏷️','By category'],['month','📅','By month']].map(([v,c,l])=>`<button data-view="${v}" class="${v===view?'sel':''}" aria-label="${l}" title="${l}">${l}</button>`).join('')}</div>`:''}
  ${todo?chips(['All','Raj','Vetri','Common'],who,'who'):''}${tick?chips(['Pending','Done','All'],status,'st'):''}
  ${grouped(list,i=>`<div class="row ${i.done?'done':''} ${tab==='bills'&&!i.done&&i.date<=today()?'due':''}">
  ${tick?`<button class="tick" data-tick="${i.id}" aria-label="${i.done?'Mark pending':'Mark done'}">${i.done?'✓':''}</button>`:''}
- <span class="ico">${IC[i.cat]||IC[i.kind]||ICON[tab]}</span><div class="info" data-edit="${i.id}" tabindex="0"><b>${esc(i.title||i.cat)}</b>
- <small>${[i.who&&IC[i.who],i.date&&'📅 '+esc(i.date),i.mins&&'⏱️ '+esc(i.mins)+' min',i.note&&'📝 '+esc(i.note)].filter(Boolean).join('  ')}</small>
- <small class="stamp">🕒 ${when(i.at)}${i.done?'<br>✔️ '+when(i.done):''}</small></div>
+ ${IC[i.cat]||IC[i.kind]?`<span class="ico" title="${esc(i.cat||i.kind)}">${IC[i.cat]||IC[i.kind]}</span>`:''}<div class="info" data-edit="${i.id}" tabindex="0"><b>${esc(i.title||i.cat)}</b>
+ <small>${[i.who&&esc(i.who),i.date&&esc(i.date),i.mins&&esc(i.mins)+' min',i.note&&esc(i.note)].filter(Boolean).join(' · ')}</small>
+ <small class="stamp">Added ${when(i.at)}${i.done?' · Done '+when(i.done):''}</small></div>
  ${i.amount?`<span class="amt">${inr(i.amount)}</span>`:''}
+ <button class="edit" data-edit="${i.id}" aria-label="Edit" title="Edit">✏️</button>
  <button class="del" data-del="${i.id}" aria-label="Delete">🗑️</button></div>`)||`<p>${all.length?'No entries match this filter.':'No entries yet. Tap + to create your first one.'}</p>`}
  <button class="primary fab" data-add="1" aria-label="Add ${NAME[tab]}">+</button><dialog></dialog>
  <nav>${M.map(m=>`<button data-tab="${m[0]}" aria-label="${m[1]}" class="${m[0]===tab?'sel':''}"><span>${ICON[m[0]]}</span>${NAV[m[0]]}</button>`).join('')}</nav>`;
@@ -189,11 +175,11 @@ function quick(t){
  const d=$('dialog'), money=t==='expense', types=M.find(m=>m[0]===t)[2][money?1:0].opts;
  const pick=(n,a,cur,label)=>`<div class="pick">${a.map(o=>`<label><input type="radio" name="${n}" value="${o}" ${o===cur?'checked':''}><span title="${o}">${label(o)}</span></label>`).join('')}</div>`;
  const who=money?['Raj','Vetri','Common']:['Raj','Vetri'];
- d.innerHTML=`<form>${pick('who',who,who.includes(me())?me():'Raj',o=>IC[o]+' '+o)}
+ d.innerHTML=`<form>${pick('who',who,who.includes(me())?me():'Raj',o=>o)}
  ${money?'<input name="amount" type="number" step="any" min="1" inputmode="decimal" placeholder="₹ Amount" aria-label="Amount" required>':pick('mins',['10','15','30','60','120'],'30',o=>o+'m')}
  <input name="title" placeholder="Note (optional)" aria-label="Note">
  <div class="tiles">${types.map(o=>`<button name="cat" value="${o}"><i>${IC[o]||'📦'}</i>${o}</button>`).join('')}</div>
- <button type="button" data-close="1" aria-label="Close">✖️</button></form>`;
+ <button type="button" data-close="1" aria-label="Close">Close</button></form>`;
  d.querySelector('form').onsubmit=async e=>{
   e.preventDefault();
   const cat=e.submitter?.value;if(!cat)return;
@@ -208,10 +194,10 @@ function quick(t){
 function sheet(id){
  if(!id&&(tab==='expense'||tab==='health'))return quick(tab);
  const t=tab,[,title,fields]=M.find(m=>m[0]===t), old=(db[t]||[]).find(i=>i.id===id)||{}, d=$('dialog');
- d.innerHTML=`<form><h1>${id?'✏️':'➕'} ${ICON[t]}</h1>${fields.map(f=>{
+ d.innerHTML=`<form><h1>${id?'Edit':'Add'} ${NAME[t]}</h1>${fields.map(f=>{
   const v=old[f.k]??(f.type==='date'?today():f.k==='who'&&who!=='All'?who:'');
-  return `<label title="${f.l}">${FI[f.k]}${f.type==='select'?`<select name="${f.k}" aria-label="${f.l}">${f.opts.map(o=>`<option value="${o}" ${o===v?'selected':''}>${IC[o]||o}</option>`).join('')}</select>`:`<input name="${f.k}" aria-label="${f.l}" placeholder="${f.l}" type="${f.type}" step="any" value="${esc(v)}" ${f.k==='title'&&t!=='health'&&t!=='expense'?'required':''}>`}</label>`}).join('')}
- <button class="primary" aria-label="Save">💾</button><button type="button" data-close="1" aria-label="Cancel">✖️</button></form>`;
+  return `<label title="${f.l}">${f.l}${f.type==='select'?`<select name="${f.k}" aria-label="${f.l}">${f.opts.map(o=>`<option value="${o}" ${o===v?'selected':''}>${o}</option>`).join('')}</select>`:`<input name="${f.k}" aria-label="${f.l}" placeholder="${f.l}" type="${f.type}" step="any" value="${esc(v)}" ${f.k==='title'&&t!=='health'&&t!=='expense'?'required':''}>`}</label>`}).join('')}
+ <button class="primary" >Save</button><button type="button" data-close="1" >Cancel</button></form>`;
  const newId=id||crypto.randomUUID(), at=old.at||Date.now();
  d.querySelector('form').onsubmit=async e=>{
   e.preventDefault();
@@ -220,7 +206,7 @@ function sheet(id){
  };
  if(!id){
   const more=document.createElement('details'), labels=[...d.querySelectorAll('form>label')].slice(1);
-  more.innerHTML='<summary title="More details">⋯</summary>';
+  more.innerHTML='<summary>More details</summary>';
   labels.forEach(l=>more.append(l));
   d.querySelector('form>label').after(more);
  }
@@ -242,7 +228,7 @@ app.onclick=e=>{
  else save(x=>x[t]=x[t].filter(i=>i.id!==d.del));
 };
 function unlock(box){
- app.innerHTML='<h1>🏡 HomeBook</h1><form id="f"><input type="password" name="p" placeholder="Family password" aria-label="Family password" required><button class="primary" aria-label="Unlock">🔓</button></form>';
+ app.innerHTML='<h1>HomeBook</h1><form id="f"><input type="password" name="p" placeholder="Family password" aria-label="Family password" required><button class="primary" >Unlock</button></form>';
  $('#f').onsubmit=async e=>{
   e.preventDefault();say('Unlocking…');
   try{
@@ -253,12 +239,12 @@ function unlock(box){
  };
 }
 function setup(){
- app.innerHTML=`<h1>🏡 HomeBook</h1><p>First-time setup (do this once).</p><form id="s">
+ app.innerHTML=`<h1>HomeBook</h1><p>First-time setup (do this once).</p><form id="s">
  <input name="o" placeholder="GitHub username" required>
  <input name="r" value="data" required aria-label="Private repo name">
  <input name="t" type="password" placeholder="Fine-grained token" required>
  <input name="p" type="password" minlength="14" placeholder="Family password (14+ characters)" required>
- <button class="primary">🔐 Create config.json</button></form><div id="out"></div>`;
+ <button class="primary">Create config.json</button></form><div id="out"></div>`;
  $('#s').onsubmit=async e=>{
   e.preventDefault();
   const {p,...v}=Object.fromEntries(new FormData(e.target));
