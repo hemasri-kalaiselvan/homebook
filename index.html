@@ -88,6 +88,7 @@ summary span:last-child:not(:first-child){margin-left:auto}
 .subs::before{content:"Tap to fill the note";width:100%;font-size:12px;font-weight:600;color:var(--accent)}
 .subs button{border:1px dashed var(--accent);color:var(--accent);font-weight:400;border-radius:6px}
 .info small.meta:has(>span:first-child:empty){grid-template-columns:0 1fr 1fr;column-gap:0}
+.row .map{flex:none;width:28px;text-align:center;text-decoration:none;font-size:15px;padding:4px 0}
 </style>
 </head>
 <body>
@@ -109,7 +110,7 @@ const F=(k,l,type='text',opts)=>({k,l,type,opts});
 const M=[
 ['expense','Expenses',[F('title','What was it for?'),F('cat','Category','select',['Groceries','Food','Fuel','Utilities','Shopping','Personal care','Health','Repairs','Other']),F('amount','Amount (₹)','number'),F('who','Paid by','select',['Raj','Vetri','Common']),F('date','Date','date')]],
 ['todo','Tasks',[F('title','Task'),F('who','Assigned to','select',['Raj','Vetri','Common'])]],
-['trip','Outings',[F('title','Where to?'),F('kind','Type','select',['Trip','Temple','Cinema','Other']),F('date','Date','date'),F('amount','Estimated budget','number'),F('note','Notes')]],
+['trip','Outings',[F('title','Where to?'),F('kind','Type','select',['Trip','Temple','Cinema','Other']),F('date','Date','date'),F('amount','Estimated budget','number'),F('note','Notes'),F('map','Map link (optional)')]],
 ['invest','Investments',[F('title','Investment name'),F('note','Type (FD, SIP, gold and so on)'),F('amount','Invested amount','number'),F('date','Date','date')]],
 ['bucket','Bucket list',[F('title','What do you want to do?'),F('who','For','select',['Raj','Vetri','Common']),F('note','Notes')]],
 ['wish','Wish list',[F('title','What do you wish to buy?'),F('who','For','select',['Raj','Vetri','Common']),F('amount','Expected price (₹)','number'),F('note','Notes')]],
@@ -199,6 +200,7 @@ function draw(){
  <small class="meta"><span title="${esc(i.who||'')}" aria-label="${esc(i.who||'')}">${dot(i.who)}</span><span title="Added">🕒 ${short(i.at)}</span>${i.done?`<span title="Done">✅ ${short(i.done)}</span>`:''}</small>
  ${i.date||i.mins||i.note?`<small>${[i.date&&'📅 '+esc(i.date),i.mins&&'⏱️ '+esc(i.mins)+' min',i.note&&'📝 '+esc(i.note)].filter(Boolean).join('  ')}</small>`:''}</div>
  ${i.amount?`<span class="amt">${inr(i.amount)}</span>`:''}
+ ${tab==='trip'?`<a class="map" target="_blank" rel="noopener" aria-label="Open in Maps" title="Open in Maps" href="${esc(/^https:\/\//.test((i.map||'').trim())?i.map.trim():'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((i.map||'').trim()||i.title||''))}">📍</a>`:''}
  <button class="edit" data-edit="${i.id}" aria-label="Edit" title="Edit">✏️</button>
  <button class="del" data-del="${i.id}" aria-label="Delete">🗑️</button></div>`)||`<p>${all.length?'No entries match this filter.':'No entries yet. Tap + to create your first one.'}</p>`}
  <button class="primary fab" data-add="1" aria-label="Add ${NAME[tab]}">+</button><dialog></dialog>
