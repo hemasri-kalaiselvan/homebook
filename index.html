@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>HomeBook</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#f4f5fb;--card:#fff;--ink:#181a35;--mute:#6b6e8c;--line:#e4e5f0;--accent:#4338ca;--on:#fff;--flag:#c2255c;--ok:#0c8a68;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:560px;padding:20px 16px 160px;background:var(--bg);color:var(--ink);font:15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif}
+h1{font-size:28px;font-weight:800;letter-spacing:-.02em;margin:0 0 14px}
+input,select,button,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:13px;width:100%;margin-bottom:10px}
+button{cursor:pointer;font-weight:600}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.primary{background:var(--accent);color:var(--on);border:0}
+.hero{background:linear-gradient(135deg,#312e81,#5b4be0);color:#fff;border-radius:24px;padding:22px;margin-bottom:16px;box-shadow:0 14px 30px -14px #4338ca}
+.hero b{display:block;font-size:34px;font-weight:800;letter-spacing:-.02em}
+.bar{height:6px;border-radius:6px;background:#fff3;margin:2px 0 8px}.bar i{display:block;height:6px;border-radius:6px;background:#fff}
+.hero small{color:#fffd}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:10px}
+.chips button{width:auto;margin:0;padding:7px 16px;border-radius:30px}
+.chips .sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px}
+.row .info{flex:1;min-width:0;overflow-wrap:anywhere;cursor:pointer}
+.row .amt{font-weight:800;white-space:nowrap}
+.row button{width:34px;height:34px;flex:none;margin:0;padding:0;border-radius:50%}
+.row .tick{border:2px solid var(--accent);background:none}
+.done .tick{background:var(--ok);border-color:var(--ok);color:#fff}
+.done .info b{text-decoration:line-through;color:var(--mute)}
+.row .del{width:auto;min-width:34px;padding:0 6px;border:0;border-radius:20px;color:var(--mute);background:none}
+small{display:block;color:var(--mute);font-size:12px}
+small.stamp{font-size:10.5px;opacity:.85}
+.ico{font-size:22px}
+.due{border-color:var(--flag)}
+.fab{position:fixed;right:max(16px,calc(50% - 264px));bottom:calc(84px + env(safe-area-inset-bottom));width:auto;padding:15px 24px;border-radius:40px;box-shadow:0 10px 24px -8px #0007}
+dialog{width:min(560px,100%);max-width:100%;margin:auto auto 0;border:0;border-radius:24px 24px 0 0;padding:20px;background:var(--bg);color:var(--ink);max-height:90vh}
+dialog::backdrop{background:#0008}
+label{display:block;font-size:12px;color:var(--mute)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{border:0;margin:0;background:none;font-size:11px;padding:6px 0;max-width:110px;color:var(--mute)}
+nav span{display:block;font-size:20px}
+nav .sel{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+#msg{position:fixed;top:10px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:30px;z-index:5;width:max-content;max-width:92%;margin:0}
+#msg:empty{display:none}
+textarea{height:120px}
+/* polish */
+body{-webkit-font-smoothing:antialiased;background:radial-gradient(120% 40% at 50% 0,color-mix(in srgb,var(--accent) 14%,var(--bg)),var(--bg)) fixed}
+button{-webkit-tap-highlight-color:transparent;transition:transform .12s,background-color .2s}
+button:active{transform:scale(.95)}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent);outline:0}
+.hero{position:relative;overflow:hidden;padding:26px}
+.hero:after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;right:-60px;top:-80px;background:#ffffff1c;pointer-events:none}
+.hero b{font-size:40px;font-variant-numeric:tabular-nums}
+.chips button{font-size:18px;padding:7px 18px}
+.row{border-color:transparent;box-shadow:0 1px 2px #1a1c4310,0 8px 20px -14px #1a1c4355}
+.row.due{border-color:var(--flag)}
+.ico{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:14px;background:color-mix(in srgb,var(--accent) 11%,transparent)}
+.amt{font-variant-numeric:tabular-nums}
+.fab{font-size:38px;line-height:1;font-weight:400;width:60px;height:60px;padding:0;border-radius:20px;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff}
+nav{background:color-mix(in srgb,var(--card) 85%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+nav button{border-radius:16px}
+nav span{font-size:24px}
+dialog[open]{animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+#f{max-width:320px;margin:0 auto;text-align:center}
+h1:has(+#f){text-align:center;margin-top:22vh}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+summary{display:flex;justify-content:space-between;font-weight:800;font-size:17px;padding:10px 4px;cursor:pointer;list-style:none}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.pick input{position:absolute;opacity:0;width:1px}
+.pick span{display:block;padding:9px 14px;border-radius:30px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px}
+.pick :checked+span{background:var(--accent);color:var(--on)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.tiles button{margin:0;padding:10px 2px;font-size:11px}
+.tiles i{display:block;font-style:normal;font-size:26px}
+</style>
+</head>
+<body>
+
+<p id="msg" role="status"></p>
+<main id="app">Loading…</main>
+<script>
+const $=s=>document.querySelector(s), app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const b64=u=>{let s='';u.forEach(c=>s+=String.fromCharCode(c));return btoa(s)};
+const unb=s=>Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0));
+const say=t=>$('#msg').textContent=t||'';
+const today=()=>new Date().toLocaleDateString('en-CA');
+const when=t=>new Date(t).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
+const inr=n=>'₹'+(+n||0).toLocaleString('en-IN');
+
+// Add a new section here: [key, title, fields]
+const F=(k,l,type='text',opts)=>({k,l,type,opts});
+const M=[
+['expense','Expenses',[F('title','What was it for?'),F('cat','Category','select',['Groceries','Food','Fuel','Utilities','Shopping','Health','Other']),F('amount','Amount (₹)','number'),F('who','Paid by','select',['Raj','Vetri','Common']),F('date','Date','date')]],
+['todo','Tasks',[F('title','Task'),F('who','Assigned to','select',['Raj','Vetri','Common'])]],
+['trip','Outings',[F('title','Where to?'),F('kind','Type','select',['Trip','Temple','Cinema','Other']),F('date','Date','date'),F('amount','Estimated budget','number'),F('note','Notes')]],
+['invest','Investments',[F('title','Investment name'),F('note','Type (FD, SIP, gold and so on)'),F('amount','Invested amount','number'),F('date','Date','date')]],
+['bucket','Bucket list',[F('title','What do you want to do?'),F('who','For','select',['Raj','Vetri','Common']),F('note','Notes')]],
+['wish','Wish list',[F('title','What do you wish to buy?'),F('who','For','select',['Raj','Vetri','Common']),F('amount','Expected price (₹)','number'),F('note','Notes')]],
+['health','Health',[F('cat','Type','select',['Diet','Walking','Exercise','Meditation','Breathing','Sitting','Lying','Screen time','Good content','Unwanted content','Junk']),F('who','Who','select',['Raj','Vetri']),F('title','Details'),F('mins','Minutes','number'),F('date','Date','date')]],
+['bills','Bills',[F('title','Bill name'),F('cat','Category','select',['Electricity','Water','Gas','Internet','Mobile','Rent','Insurance','School','Other']),F('amount','Amount (₹)','number'),F('date','Due date','date')]]
+];
+let cfg,db={},tab='todo',who='All',status='Pending';
+
+async function key(pw,salt){
+ const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function api(body){
+ const r=await fetch(`https://api.github.com/repos/${cfg.o}/${cfg.r}/contents/data.json`,{method:body?'PUT':'GET',cache:'no-store',headers:{Authorization:'Bearer '+cfg.t,Accept:'application/vnd.github+json'},body:body&&JSON.stringify(body)});
+ if(r.status===404&&!body)return null;
+ if(!r.ok)throw Error('GitHub error '+r.status);
+ return r.json();
+}
+async function load(){
+ const f=await api();
+ db=f?JSON.parse(new TextDecoder().decode(unb(f.content))):{};
+ return f&&f.sha;
+}
+let busy=false;
+async function save(change){
+ if(busy)return false;
+ busy=true;say('Saving…');
+ try{
+  const sha=await load(); // latest copy first, so others' entries are kept
+  change(db);
+  await api({message:'update',sha:sha||undefined,content:b64(new TextEncoder().encode(JSON.stringify(db,null,1)))});
+  say();draw();return true;
+ }catch(e){say('Could not save ('+e.message+'). Please try again.');await load().catch(()=>{});return false}
+ finally{busy=false}
+}
+const NAME={health:'health entry',bucket:'bucket item',wish:'wish',expense:'expense',todo:'task',trip:'outing',invest:'investment',bills:'bill'};
+const IC={Exercise:'🏋️',Meditation:'🧘',Breathing:'🌬️','Screen time':'📱','Good content':'👍','Unwanted content':'👎',Diet:'🥗',Walking:'🚶',Sitting:'🪑',Lying:'🛌',Junk:'🍟',Electricity:'💡',Water:'🚰',Gas:'🔥',Internet:'🌐',Mobile:'📱',Rent:'🏠',Insurance:'🛡️',School:'🎓',Trip:'🧳',Temple:'🛕',Cinema:'🎬',All:'👨‍👩‍👧',Raj:'🔵',Vetri:'🟢',Common:'🤝',Pending:'⏳',Done:'✅',Groceries:'🛒',Food:'🍽️',Fuel:'⛽',Utilities:'💡',Shopping:'🛍️',Health:'💊',Other:'📦'};
+const FI={mins:'⏱️',kind:'🧭',title:'✏️',cat:'🏷️',who:'👤',date:'📅',amount:'💰',note:'📝'};
+const ICON={health:'❤️',bucket:'🎯',wish:'🎁',expense:'💳',todo:'✅',trip:'✈️',invest:'📈',bills:'🧾'};
+const sum=a=>a.reduce((s,i)=>s+(+i.amount||0),0);
+let view='cat';
+function grouped(list,row){
+ if(tab!=='expense'&&tab!=='bills')return list.map(row).join('');
+ const g={};
+ list.forEach(i=>(g[view==='cat'?i.cat||'Other':(i.date||'').slice(0,7)]??=[]).push(i));
+ return Object.entries(g).sort((a,b)=>view==='cat'?sum(b[1])-sum(a[1]):b[0].localeCompare(a[0])).map(([k,a])=>`<details open><summary><span title="${esc(k)}">${view==='cat'?IC[k]||'📦':k?new Date(k+'-01T00:00').toLocaleDateString('en-IN',{month:'short',year:'numeric'}):'—'}</span><span>${inr(sum(a))}</span></summary>${a.map(row).join('')}</details>`).join('');
+}
+function draw(){
+ const [,title]=M.find(m=>m[0]===tab), todo=tab==='todo', tick=todo||['bills','bucket','wish'].includes(tab);
+ const all=[...(db[tab]||[])].reverse(), month=today().slice(0,7);
+ let list=all;
+ if(todo&&who!=='All')list=list.filter(i=>i.who===who);
+ const mine=list;
+ if(tick&&status!=='All')list=list.filter(i=>!!i.done===(status==='Done'));
+ let label,big,extra='';
+ if(tab==='expense'){
+  const m=all.filter(i=>(i.date||'').startsWith(month)), c={};
+  m.forEach(i=>c[i.cat||'Other']=(c[i.cat||'Other']||0)+(+i.amount||0));
+  label='Spent this month';big=inr(sum(m));
+  extra=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>`<small title="${esc(k)}">${IC[k]||'📦'} ${inr(v)}</small><div class="bar"><i style="width:${100*v/(sum(m)||1)}%"></i></div>`).join('');
+ }else if(todo){label='Pending tasks';big=mine.filter(i=>!i.done).length;extra=`<small>✅ ${mine.filter(i=>i.done).length}</small>`}
+ else if(tab==='bills'){const p=all.filter(i=>!i.done);label='Bills to pay';big=inr(sum(p));extra=`<small>⚠️ ${p.filter(i=>i.date<=today()).length}</small>`}
+ else if(tab==='health'){label="Today, in minutes";big='❤️';extra=['Raj','Vetri'].map(p=>{const d=all.filter(i=>i.who===p&&i.date===today()),m=k=>d.filter(i=>i.cat===k).reduce((s,i)=>s+(+i.mins||0),0),idle=m('Sitting')+m('Lying');return `<p>${IC[p]}  🚶 ${m('Walking')}  🏋️ ${m('Exercise')}  🧘 ${m('Meditation')}  🌬️ ${m('Breathing')}<br>🪑 ${idle}${idle>360?' ⚠️':''}  📱 ${m('Screen time')}  👍 ${m('Good content')}  👎 ${m('Unwanted content')}  🍟 ${d.filter(i=>i.cat==='Junk').length}</p>`}).join('')}
+ else if(tab==='bucket'){label='Yet to do';big=all.filter(i=>!i.done).length;extra=`<small>✅ ${all.filter(i=>i.done).length}</small>`}
+ else if(tab==='wish'){const p=all.filter(i=>!i.done);label='Cost of pending wishes';big=inr(sum(p));extra=`<small>⏳ ${p.length}</small>`}
+ else{label=tab==='trip'?'Total outing budget':'Total invested';big=inr(sum(all));extra=`<small>🗂️ ${all.length}</small>`}
+ const chips=(a,cur,g)=>`<div class="chips">${a.map(x=>`<button data-${g}="${x}" class="${x===cur?'sel':''}" aria-label="${x}" title="${x}">${g==='st'&&x==='All'?'📋':IC[x]}</button>`).join('')}</div>`;
+ app.innerHTML=`<h1 aria-label="${title}">${ICON[tab]}</h1><div class="hero"><small aria-label="${label}" title="${label}">${tab==='expense'?'📅':todo?'⏳':'💰'}</small><b>${big}</b>${extra}</div>
+ ${tab==='expense'||tab==='bills'?`<div class="chips">${[['cat','🏷️','By category'],['month','📅','By month']].map(([v,c,l])=>`<button data-view="${v}" class="${v===view?'sel':''}" aria-label="${l}" title="${l}">${c}</button>`).join('')}</div>`:''}
+ ${todo?chips(['All','Raj','Vetri','Common'],who,'who'):''}${tick?chips(['Pending','Done','All'],status,'st'):''}
+ ${grouped(list,i=>`<div class="row ${i.done?'done':''} ${tab==='bills'&&!i.done&&i.date<=today()?'due':''}">
+ ${tick?`<button class="tick" data-tick="${i.id}" aria-label="${i.done?'Mark pending':'Mark done'}">${i.done?'✓':''}</button>`:''}
+ <span class="ico">${IC[i.cat]||IC[i.kind]||ICON[tab]}</span><div class="info" data-edit="${i.id}" tabindex="0"><b>${esc(i.title||i.cat)}</b>
+ <small>${[i.who&&IC[i.who],i.date&&'📅 '+esc(i.date),i.mins&&'⏱️ '+esc(i.mins)+' min',i.note&&'📝 '+esc(i.note)].filter(Boolean).join('  ')}</small>
+ <small class="stamp">🕒 ${when(i.at)}${i.done?'<br>✔️ '+when(i.done):''}</small></div>
+ ${i.amount?`<span class="amt">${inr(i.amount)}</span>`:''}
+ <button class="del" data-del="${i.id}" aria-label="Delete">🗑️</button></div>`)||`<p>${all.length?'No entries match this filter.':'No entries yet. Tap “+ Add” to create your first one.'}</p>`}
+ <button class="primary fab" data-add="1" aria-label="Add ${NAME[tab]}">+</button><dialog></dialog>
+ <nav>${M.map(m=>`<button data-tab="${m[0]}" aria-label="${m[1]}" class="${m[0]===tab?'sel':''}"><span title="${m[1]}">${ICON[m[0]]}</span></button>`).join('')}</nav>`;
+}
+function me(v){try{if(v)localStorage.me=v;return localStorage.me||'Raj'}catch{return 'Raj'}}
+function quick(t){
+ const d=$('dialog'), money=t==='expense', types=M.find(m=>m[0]===t)[2][money?1:0].opts;
+ const pick=(n,a,cur,label)=>`<div class="pick">${a.map(o=>`<label><input type="radio" name="${n}" value="${o}" ${o===cur?'checked':''}><span title="${o}">${label(o)}</span></label>`).join('')}</div>`;
+ const who=money?['Raj','Vetri','Common']:['Raj','Vetri'];
+ d.innerHTML=`<form>${pick('who',who,who.includes(me())?me():'Raj',o=>IC[o]+' '+o)}
+ ${money?'<input name="amount" type="number" step="any" min="1" inputmode="decimal" placeholder="₹ Amount" aria-label="Amount" required>':pick('mins',['10','15','30','60','120'],'30',o=>o+'m')}
+ <input name="title" placeholder="Note (optional)" aria-label="Note">
+ <div class="tiles">${types.map(o=>`<button name="cat" value="${o}"><i>${IC[o]||'📦'}</i>${o}</button>`).join('')}</div>
+ <button type="button" data-close="1" aria-label="Close">✖️</button></form>`;
+ d.querySelector('form').onsubmit=async e=>{
+  e.preventDefault();
+  const cat=e.submitter?.value;if(!cat)return;
+  const v={...Object.fromEntries(new FormData(e.target)),cat,date:today(),id:crypto.randomUUID(),at:Date.now()};
+  if(['Junk','Diet'].includes(cat))delete v.mins;
+  me(v.who);
+  await save(x=>(x[t]??=[]).push(v));
+ };
+ d.showModal();
+ if(money)d.querySelector('[name=amount]').focus();
+}
+function sheet(id){
+ if(!id&&(tab==='expense'||tab==='health'))return quick(tab);
+ const t=tab,[,title,fields]=M.find(m=>m[0]===t), old=(db[t]||[]).find(i=>i.id===id)||{}, d=$('dialog');
+ d.innerHTML=`<form><h1>${id?'✏️':'➕'} ${ICON[t]}</h1>${fields.map(f=>{
+  const v=old[f.k]??(f.type==='date'?today():f.k==='who'&&who!=='All'?who:'');
+  return `<label title="${f.l}">${FI[f.k]}${f.type==='select'?`<select name="${f.k}" aria-label="${f.l}">${f.opts.map(o=>`<option value="${o}" ${o===v?'selected':''}>${IC[o]||o}</option>`).join('')}</select>`:`<input name="${f.k}" aria-label="${f.l}" placeholder="${f.l}" type="${f.type}" step="any" value="${esc(v)}" ${f.k==='title'&&t!=='health'&&t!=='expense'?'required':''}>`}</label>`}).join('')}
+ <button class="primary" aria-label="Save">💾</button><button type="button" data-close="1" aria-label="Cancel">✖️</button></form>`;
+ const newId=id||crypto.randomUUID(), at=old.at||Date.now();
+ d.querySelector('form').onsubmit=async e=>{
+  e.preventDefault();
+  const v=Object.fromEntries(new FormData(e.target));
+  await save(x=>{const a=x[t]??=[], i=a.find(i=>i.id===newId);i?Object.assign(i,v):a.push({...v,id:newId,at})});
+ };
+ if(!id){
+  const more=document.createElement('details'), labels=[...d.querySelectorAll('form>label')].slice(1);
+  more.innerHTML='<summary title="More details">⋯</summary>';
+  labels.forEach(l=>more.append(l));
+  d.querySelector('form>label').after(more);
+ }
+ d.showModal();
+}
+app.onclick=e=>{
+ const b=e.target.closest('[data-view],[data-tab],[data-who],[data-st],[data-tick],[data-del],[data-edit],[data-add],[data-close]');
+ if(!b)return;
+ const d=b.dataset,t=tab;
+ if(d.tab){tab=d.tab;status='Pending';draw();scrollTo(0,0)}
+ else if(d.view){view=d.view;draw()}
+ else if(d.who){who=d.who;draw()}
+ else if(d.st){status=d.st;draw()}
+ else if(d.add)sheet();
+ else if(d.edit)sheet(d.edit);
+ else if(d.close)$('dialog').close();
+ else if(d.tick){const n=db[t].find(i=>i.id===d.tick).done?null:Date.now();save(x=>{const i=x[t].find(i=>i.id===d.tick);if(i)i.done=n})}
+ else if(b.textContent==='🗑️')b.textContent='❓';
+ else save(x=>x[t]=x[t].filter(i=>i.id!==d.del));
+};
+function unlock(box){
+ app.innerHTML='<h1>🏡 HomeBook</h1><form id="f"><input type="password" name="p" placeholder="Family password" aria-label="Family password" required><button class="primary" aria-label="Unlock">🔓</button></form>';
+ $('#f').onsubmit=async e=>{
+  e.preventDefault();say('Unlocking…');
+  try{
+   const k=await key(e.target.p.value,unb(box.salt));
+   cfg=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb(box.iv)},k,unb(box.data))));
+  }catch{return say('Incorrect password. Please try again.')}
+  try{await load();say();draw()}catch(err){say(err.message+'. Check the token and repo name.')}
+ };
+}
+function setup(){
+ app.innerHTML=`<h1>🏡 HomeBook</h1><p>First-time setup (do this once).</p><form id="s">
+ <input name="o" placeholder="GitHub username" required>
+ <input name="r" value="homebook-data" required aria-label="Private repo name">
+ <input name="t" type="password" placeholder="Fine-grained token" required>
+ <input name="p" type="password" minlength="14" placeholder="Family password (14+ characters)" required>
+ <button class="primary">🔐 Create config.json</button></form><div id="out"></div>`;
+ $('#s').onsubmit=async e=>{
+  e.preventDefault();
+  const {p,...v}=Object.fromEntries(new FormData(e.target));
+  const salt=crypto.getRandomValues(new Uint8Array(16)), iv=crypto.getRandomValues(new Uint8Array(12));
+  const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(p,salt),new TextEncoder().encode(JSON.stringify(v)));
+  $('#out').innerHTML='<p>Save this as config.json in the public repo, then reload.</p><textarea readonly></textarea>';
+  $('#out textarea').value=JSON.stringify({salt:b64(salt),iv:b64(iv),data:b64(new Uint8Array(data))});
+ };
+}
+fetch('config.json',{cache:'no-store'}).then(r=>{
+ if(r.status===404)return setup();
+ if(!r.ok)throw 0;
+ return r.json().then(unlock);
+}).catch(()=>say('Could not load config.json. Check it and reload.'));
+</script>
+</body>
+</html>
