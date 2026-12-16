@@ -213,7 +213,7 @@ function sheet(id){
  if(!id&&(tab==='expense'||tab==='health'))return quick(tab);
  const t=tab,[,title,fields]=M.find(m=>m[0]===t), old=(db[t]||[]).find(i=>i.id===id)||{}, d=$('dialog');
  d.innerHTML=`<form><div class="head"><h1>${id?'Edit':'Add'} ${NAME[t]}</h1><button class="primary" aria-label="Save" title="Save">✓</button><button type="button" data-close="1" aria-label="Cancel" title="Cancel">✕</button></div>${fields.map(f=>{
-  const v=old[f.k]??(f.type==='date'?today():f.k==='who'?(who!=='All'&&f.opts.includes(who)?who:me()):'');
+  const v=old[f.k]??(f.k==='kind'?'Temple':f.type==='date'?(t==='trip'?'':today()):f.k==='who'?(who!=='All'&&f.opts.includes(who)?who:me()):'');
   return `<label title="${f.l}">${f.l}${f.type==='select'?`<select name="${f.k}" aria-label="${f.l}">${f.opts.map(o=>`<option value="${o}" ${o===v?'selected':''}>${o}</option>`).join('')}</select>`:`<input name="${f.k}" aria-label="${f.l}" placeholder="${f.l}" type="${f.type}" step="any" value="${esc(v)}" ${f.k==='title'&&t!=='health'&&t!=='expense'?'required':''}>`}</label>`}).join('')}</form>`;
  const newId=id||crypto.randomUUID(), at=old.at||Date.now();
  d.querySelector('form').onsubmit=async e=>{
