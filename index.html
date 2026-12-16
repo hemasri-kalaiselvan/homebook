@@ -63,6 +63,14 @@ label{display:block;font-size:11.5px;color:var(--mute)}
 textarea{height:100px}
 #f{max-width:280px;margin:0 auto;text-align:center}
 h1:has(+#f){text-align:center;margin-top:22vh}
+.info>b{display:block}
+.info small{display:block;margin:0}
+.info small.meta{display:grid;grid-template-columns:50px 1fr 1fr;gap:3px;font-size:10px;white-space:nowrap}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:3px}
+.row{gap:5px}.row .edit,.row .del{width:26px}
+.head{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.head h1{flex:1;margin:0}
+.head button{width:36px;height:36px;flex:none;margin:0;padding:0;border-radius:50%;font-size:18px}
 </style>
 </head>
 <body>
@@ -91,6 +99,9 @@ const M=[
 ['health','Health',[F('cat','Type','select',['Diet','Walking','Exercise','Meditation','Breathing','Sitting','Lying','Screen time','Good content','Unwanted content','Junk']),F('who','Who','select',['Raj','Vetri']),F('title','Details'),F('mins','Minutes','number'),F('date','Date','date')]],
 ['bills','Bills',[F('title','Bill name'),F('cat','Category','select',['Electricity','Water','Gas','Internet','Mobile','Rent','Insurance','School','Other']),F('amount','Amount (₹)','number'),F('date','Due date','date')]]
 ];
+const COL={Raj:'#2563eb',Vetri:'#ec4899',Common:'#16a34a'};
+const dot=n=>COL[n]?`<i class="dot" style="background:${COL[n]}"></i>`:'';
+const short=t=>new Date(t).toLocaleString('en-IN',{day:'numeric',month:'short',...(new Date(t).getFullYear()!==new Date().getFullYear()&&{year:'2-digit'}),hour:'numeric',minute:'2-digit'});
 let cfg,db={},tab='todo',who='All',status='Pending';
 
 async function key(pw,salt){
@@ -151,19 +162,19 @@ function draw(){
  else if(tab==='health'){label='Health';big='Today';extra='<div class="people">'+['Raj','Vetri'].map(p=>{
   const d=all.filter(i=>i.who===p&&i.date===today());
   const lines=M.find(m=>m[0]==='health')[2][0].opts.map(k=>{const a=d.filter(i=>i.cat===k);if(!a.length)return '';const n=a.reduce((s,i)=>s+(+i.mins||0),0);return `<div class="stat"><span>${k}</span><b>${n?n+' min':a.length+'×'}</b></div>`}).join('');
-  return `<div class="person"><strong>${p}</strong>${lines||'<small>Nothing logged yet</small>'}</div>`}).join('')+'</div>'}
+  return `<div class="person"><strong>${dot(p)}${p}</strong>${lines||'<small>Nothing logged yet</small>'}</div>`}).join('')+'</div>'}
   else if(tab==='bucket'){label='Yet to do';big=all.filter(i=>!i.done).length;extra=`<small>${all.filter(i=>i.done).length} done</small>`}
  else if(tab==='wish'){const p=all.filter(i=>!i.done);label='Cost of pending wishes';big=inr(sum(p));extra=`<small>${p.length} pending</small>`}
  else{label=tab==='trip'?'Total outing budget':'Total invested';big=inr(sum(all));extra=`<small>${all.length} entries</small>`}
- const chips=(a,cur,g)=>`<div class="chips">${a.map(x=>`<button data-${g}="${x}" class="${x===cur?'sel':''}" aria-label="${x}" title="${x}">${x}</button>`).join('')}</div>`;
+ const chips=(a,cur,g)=>`<div class="chips">${a.map(x=>`<button data-${g}="${x}" class="${x===cur?'sel':''}" aria-label="${x}" title="${x}">${dot(x)}${x}</button>`).join('')}</div>`;
  app.innerHTML=`<h1>${title}</h1><div class="hero"><small>${label}</small><b>${big}</b>${extra}</div>
  ${tab==='expense'||tab==='bills'?`<div class="chips">${[['cat','🏷️','By category'],['month','📅','By month']].map(([v,c,l])=>`<button data-view="${v}" class="${v===view?'sel':''}" aria-label="${l}" title="${l}">${l}</button>`).join('')}</div>`:''}
  ${todo?chips(['All','Raj','Vetri','Common'],who,'who'):''}${tick?chips(['Pending','Done','All'],status,'st'):''}
  ${grouped(list,i=>`<div class="row ${i.done?'done':''} ${tab==='bills'&&!i.done&&i.date<=today()?'due':''}">
  ${tick?`<button class="tick" data-tick="${i.id}" aria-label="${i.done?'Mark pending':'Mark done'}">${i.done?'✓':''}</button>`:''}
  ${IC[i.cat]||IC[i.kind]?`<span class="ico" title="${esc(i.cat||i.kind)}">${IC[i.cat]||IC[i.kind]}</span>`:''}<div class="info" data-edit="${i.id}" tabindex="0"><b>${esc(i.title||i.cat)}</b>
- <small>${[i.who&&esc(i.who),i.date&&esc(i.date),i.mins&&esc(i.mins)+' min',i.note&&esc(i.note)].filter(Boolean).join(' · ')}</small>
- <small class="stamp">Added ${when(i.at)}${i.done?' · Done '+when(i.done):''}</small></div>
+ <small class="meta"><span>${dot(i.who)}${esc(i.who||'')}</span><span title="Added">🕒 ${short(i.at)}</span>${i.done?`<span title="Done">✅ ${short(i.done)}</span>`:''}</small>
+ ${i.date||i.mins||i.note?`<small>${[i.date&&'📅 '+esc(i.date),i.mins&&'⏱️ '+esc(i.mins)+' min',i.note&&'📝 '+esc(i.note)].filter(Boolean).join('  ')}</small>`:''}</div>
  ${i.amount?`<span class="amt">${inr(i.amount)}</span>`:''}
  <button class="edit" data-edit="${i.id}" aria-label="Edit" title="Edit">✏️</button>
  <button class="del" data-del="${i.id}" aria-label="Delete">🗑️</button></div>`)||`<p>${all.length?'No entries match this filter.':'No entries yet. Tap + to create your first one.'}</p>`}
@@ -175,11 +186,10 @@ function quick(t){
  const d=$('dialog'), money=t==='expense', types=M.find(m=>m[0]===t)[2][money?1:0].opts;
  const pick=(n,a,cur,label)=>`<div class="pick">${a.map(o=>`<label><input type="radio" name="${n}" value="${o}" ${o===cur?'checked':''}><span title="${o}">${label(o)}</span></label>`).join('')}</div>`;
  const who=money?['Raj','Vetri','Common']:['Raj','Vetri'];
- d.innerHTML=`<form>${pick('who',who,who.includes(me())?me():'Raj',o=>o)}
+ d.innerHTML=`<form><div class="head"><h1>Add ${NAME[t]}</h1><button type="button" data-close="1" aria-label="Cancel" title="Cancel">✕</button></div>${pick('who',who,who.includes(me())?me():'Raj',o=>dot(o)+o)}
  ${money?'<input name="amount" type="number" step="any" min="1" inputmode="decimal" placeholder="₹ Amount" aria-label="Amount" required>':pick('mins',['10','15','30','60','120'],'30',o=>o+'m')}
  <input name="title" placeholder="Note (optional)" aria-label="Note">
- <div class="tiles">${types.map(o=>`<button name="cat" value="${o}"><i>${IC[o]||'📦'}</i>${o}</button>`).join('')}</div>
- <button type="button" data-close="1" aria-label="Close">Close</button></form>`;
+ <div class="tiles">${types.map(o=>`<button name="cat" value="${o}"><i>${IC[o]||'📦'}</i>${o}</button>`).join('')}</div></form>`;
  d.querySelector('form').onsubmit=async e=>{
   e.preventDefault();
   const cat=e.submitter?.value;if(!cat)return;
@@ -194,10 +204,9 @@ function quick(t){
 function sheet(id){
  if(!id&&(tab==='expense'||tab==='health'))return quick(tab);
  const t=tab,[,title,fields]=M.find(m=>m[0]===t), old=(db[t]||[]).find(i=>i.id===id)||{}, d=$('dialog');
- d.innerHTML=`<form><h1>${id?'Edit':'Add'} ${NAME[t]}</h1>${fields.map(f=>{
+ d.innerHTML=`<form><div class="head"><h1>${id?'Edit':'Add'} ${NAME[t]}</h1><button class="primary" aria-label="Save" title="Save">✓</button><button type="button" data-close="1" aria-label="Cancel" title="Cancel">✕</button></div>${fields.map(f=>{
   const v=old[f.k]??(f.type==='date'?today():f.k==='who'&&who!=='All'?who:'');
-  return `<label title="${f.l}">${f.l}${f.type==='select'?`<select name="${f.k}" aria-label="${f.l}">${f.opts.map(o=>`<option value="${o}" ${o===v?'selected':''}>${o}</option>`).join('')}</select>`:`<input name="${f.k}" aria-label="${f.l}" placeholder="${f.l}" type="${f.type}" step="any" value="${esc(v)}" ${f.k==='title'&&t!=='health'&&t!=='expense'?'required':''}>`}</label>`}).join('')}
- <button class="primary" >Save</button><button type="button" data-close="1" >Cancel</button></form>`;
+  return `<label title="${f.l}">${f.l}${f.type==='select'?`<select name="${f.k}" aria-label="${f.l}">${f.opts.map(o=>`<option value="${o}" ${o===v?'selected':''}>${o}</option>`).join('')}</select>`:`<input name="${f.k}" aria-label="${f.l}" placeholder="${f.l}" type="${f.type}" step="any" value="${esc(v)}" ${f.k==='title'&&t!=='health'&&t!=='expense'?'required':''}>`}</label>`}).join('')}</form>`;
  const newId=id||crypto.randomUUID(), at=old.at||Date.now();
  d.querySelector('form').onsubmit=async e=>{
   e.preventDefault();
@@ -211,6 +220,7 @@ function sheet(id){
   d.querySelector('form>label').after(more);
  }
  d.showModal();
+ if(!id)d.querySelector('form>label input, form>label select')?.focus();
 }
 app.onclick=e=>{
  const b=e.target.closest('[data-view],[data-tab],[data-who],[data-st],[data-tick],[data-del],[data-edit],[data-add],[data-close]');
