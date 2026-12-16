@@ -77,6 +77,7 @@ h1:has(+#f){text-align:center;margin-top:22vh}
 .tiles span{display:block;text-align:center;padding:4px 2px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-weight:600}
 .tiles :checked+span{background:var(--accent);color:var(--on)}
 .tiles :focus-visible+span{outline:2px solid var(--accent)}
+.subs button{width:auto;margin:0;padding:5px 10px;border-radius:20px;font-size:13px}
 </style>
 </head>
 <body>
@@ -96,7 +97,7 @@ const inr=n=>'₹'+(+n||0).toLocaleString('en-IN');
 // Add a new section here: [key, title, fields]
 const F=(k,l,type='text',opts)=>({k,l,type,opts});
 const M=[
-['expense','Expenses',[F('title','What was it for?'),F('cat','Category','select',['Groceries','Food','Fuel','Utilities','Shopping','Personal care','Health','Other']),F('amount','Amount (₹)','number'),F('who','Paid by','select',['Raj','Vetri','Common']),F('date','Date','date')]],
+['expense','Expenses',[F('title','What was it for?'),F('cat','Category','select',['Groceries','Food','Fuel','Utilities','Shopping','Personal care','Health','Repairs','Other']),F('amount','Amount (₹)','number'),F('who','Paid by','select',['Raj','Vetri','Common']),F('date','Date','date')]],
 ['todo','Tasks',[F('title','Task'),F('who','Assigned to','select',['Raj','Vetri','Common'])]],
 ['trip','Outings',[F('title','Where to?'),F('kind','Type','select',['Trip','Temple','Cinema','Other']),F('date','Date','date'),F('amount','Estimated budget','number'),F('note','Notes')]],
 ['invest','Investments',[F('title','Investment name'),F('note','Type (FD, SIP, gold and so on)'),F('amount','Invested amount','number'),F('date','Date','date')]],
@@ -138,7 +139,8 @@ async function save(change){
  finally{busy=false}
 }
 const NAME={health:'health entry',bucket:'bucket item',wish:'wish',expense:'expense',todo:'task',trip:'outing',invest:'investment',bills:'bill'};
-const IC={'Personal care':'🧴',Exercise:'🏋️',Meditation:'🧘',Breathing:'🌬️','Screen time':'📱','Good content':'👍','Unwanted content':'👎',Diet:'🥗',Walking:'🚶',Sitting:'🪑',Lying:'🛌',Junk:'🍟',Electricity:'💡',Water:'🚰',Gas:'🔥',Internet:'🌐',Mobile:'📱',Rent:'🏠',Insurance:'🛡️',School:'🎓',Trip:'🧳',Temple:'🛕',Cinema:'🎬',All:'👨‍👩‍👧',Raj:'🔵',Vetri:'🟢',Common:'🤝',Pending:'⏳',Done:'✅',Groceries:'🛒',Food:'🍽️',Fuel:'⛽',Utilities:'💡',Shopping:'🛍️',Health:'💊',Other:'📦'};
+const SUB={Utilities:['Ironing','Newspaper','Gas','Electricity','Mobile recharge','FASTag recharge'],Repairs:['Geyser','Washing machine','TV','Switch board']};
+const IC={'Repairs':'🔧','Personal care':'🧴',Exercise:'🏋️',Meditation:'🧘',Breathing:'🌬️','Screen time':'📱','Good content':'👍','Unwanted content':'👎',Diet:'🥗',Walking:'🚶',Sitting:'🪑',Lying:'🛌',Junk:'🍟',Electricity:'💡',Water:'🚰',Gas:'🔥',Internet:'🌐',Mobile:'📱',Rent:'🏠',Insurance:'🛡️',School:'🎓',Trip:'🧳',Temple:'🛕',Cinema:'🎬',All:'👨‍👩‍👧',Raj:'🔵',Vetri:'🟢',Common:'🤝',Pending:'⏳',Done:'✅',Groceries:'🛒',Food:'🍽️',Fuel:'⛽',Utilities:'💡',Shopping:'🛍️',Health:'💊',Other:'📦'};
 const FI={mins:'⏱️',kind:'🧭',title:'✏️',cat:'🏷️',who:'👤',date:'📅',amount:'💰',note:'📝'};
 const NAV={expense:'Spend',todo:'Tasks',trip:'Outing',invest:'Invest',bucket:'Bucket',wish:'Wish',health:'Health',bills:'Bills'};
 const ICON={health:'❤️',bucket:'🎯',wish:'🎁',expense:'💳',todo:'✅',trip:'✈️',invest:'📈',bills:'🧾'};
@@ -198,7 +200,7 @@ function quick(t){
  ${money?'<input name="amount" type="number" step="any" min="1" inputmode="decimal" placeholder="₹ Amount" aria-label="Amount" required>':pick('mins',['10','15','30','60','120'],'30',o=>o+'m')}
  <input name="title" placeholder="Note (optional)" aria-label="Note">
  <input name="date" type="date" value="${today()}" required aria-label="Date">
- <div class="tiles">${types.map(o=>`<label><input type="radio" name="cat" value="${o}" required><span><i>${IC[o]||'📦'}</i>${o}</span></label>`).join('')}</div></form>`;
+ <div class="tiles">${types.map(o=>`<label><input type="radio" name="cat" value="${o}" required><span><i>${IC[o]||'📦'}</i>${o}</span></label>`).join('')}</div><div class="pick subs"></div></form>`;
  d.querySelector('form').onsubmit=async e=>{
   e.preventDefault();
   const cat=new FormData(e.target).get('cat');if(!cat)return;
@@ -206,6 +208,8 @@ function quick(t){
   if(['Junk','Diet'].includes(cat))delete v.mins;
   await save(x=>(x[t]??=[]).push(v));
  };
+ d.querySelector('form').onchange=e=>{if(e.target.name==='cat')d.querySelector('.subs').innerHTML=(SUB[e.target.value]||[]).map(o=>`<button type="button" data-sub="${o}">${o}</button>`).join('')};
+ d.querySelector('.subs').onclick=e=>{const v=e.target.dataset.sub;if(v)d.querySelector('[name=title]').value=v};
  d.showModal();
  if(money)d.querySelector('[name=amount]').focus();
 }
@@ -243,7 +247,15 @@ app.onclick=e=>{
  else if(d.add)sheet();
  else if(d.edit)sheet(d.edit);
  else if(d.close)$('dialog').close();
- else if(d.tick){const n=db[t].find(i=>i.id===d.tick).done?null:Date.now();save(x=>{const i=x[t].find(i=>i.id===d.tick);if(i)i.done=n})}
+ else if(d.tick){const n=db[t].find(i=>i.id===d.tick).done?null:Date.now();save(x=>{
+   const i=x[t].find(i=>i.id===d.tick);if(!i)return;
+   i.done=n;
+   if(t!=='bills')return;
+   // a paid bill appears in Spend; unticking takes it out again
+   const eid='bill-'+i.id;
+   x.expense=(x.expense||[]).filter(e=>e.id!==eid);
+   if(n&&+i.amount)x.expense.push({id:eid,title:i.title||i.cat,cat:['Electricity','Water','Gas','Internet','Mobile'].includes(i.cat)?'Utilities':'Other',amount:i.amount,who:me(),date:today(),at:n});
+  })}
  else if(b.textContent==='🗑️')b.textContent='❓';
  else save(x=>x[t]=x[t].filter(i=>i.id!==d.del));
 };
