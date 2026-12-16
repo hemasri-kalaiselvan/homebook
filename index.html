@@ -87,6 +87,7 @@ summary span:last-child:not(:first-child){margin-left:auto}
 .pick.subs{margin:8px 0 0;padding:8px;border-top:3px solid var(--accent);border-radius:8px;background:color-mix(in srgb,var(--accent) 12%,var(--card))}
 .subs::before{content:"Tap to fill the note";width:100%;font-size:12px;font-weight:600;color:var(--accent)}
 .subs button{border:1px dashed var(--accent);color:var(--accent);font-weight:400;border-radius:6px}
+.info small.meta:has(>span:first-child:empty){grid-template-columns:0 1fr 1fr;column-gap:0}
 </style>
 </head>
 <body>
@@ -149,6 +150,8 @@ async function save(change){
 }
 const NAME={health:'health entry',bucket:'bucket item',wish:'wish',expense:'expense',todo:'task',trip:'outing',invest:'investment',bills:'bill'};
 const SUB={Fuel:['Bike','Car'],Utilities:['Ironing','Newspaper','Gas','Electricity','Mobile recharge','FASTag recharge'],Repairs:['Geyser','Washing machine','TV','Switch board','Fridge','Tap','Light']};
+// filter words for each list
+const WORDS={todo:['Pending','Completed'],trip:['Planned','Visited'],bills:['Due','Paid'],bucket:['To do','Done'],wish:['To buy','Bought']};
 const IC={'Repairs':'🔧','Personal care':'🧴',Exercise:'🏋️',Meditation:'🧘',Breathing:'🌬️','Screen time':'📱','Good content':'👍','Unwanted content':'👎',Diet:'🥗',Walking:'🚶',Sitting:'🪑',Lying:'🛌',Junk:'🍟',Electricity:'💡',Water:'🚰',Gas:'🔥',Internet:'🌐',Mobile:'📱',Rent:'🏠',Insurance:'🛡️',School:'🎓',Trip:'🧳',Temple:'🛕',Cinema:'🎬',All:'👨‍👩‍👧',Raj:'🔵',Vetri:'🟢',Common:'🤝',Pending:'⏳',Done:'✅',Groceries:'🛒',Food:'🍽️',Fuel:'⛽',Utilities:'💡',Shopping:'🛍️',Health:'💊',Other:'📦'};
 const FI={mins:'⏱️',kind:'🧭',title:'✏️',cat:'🏷️',who:'👤',date:'📅',amount:'💰',note:'📝'};
 const NAV={expense:'Spend',todo:'Tasks',trip:'Outing',invest:'Invest',bucket:'Bucket',wish:'Wish',health:'Health',bills:'Bills'};
@@ -162,7 +165,7 @@ function grouped(list,row){
  return Object.entries(g).sort((a,b)=>view==='cat'?sum(b[1])-sum(a[1]):b[0].localeCompare(a[0])).map(([k,a])=>`<details open><summary><span title="${esc(k)}">${view==='cat'?esc(k):k?new Date(k+'-01T00:00').toLocaleDateString('en-IN',{month:'short',year:'numeric'}):'—'}</span><span>${inr(sum(a))}</span></summary>${a.map(row).join('')}</details>`).join('');
 }
 function draw(){
- const [,title]=M.find(m=>m[0]===tab), todo=tab==='todo', tick=todo||['bills','bucket','wish'].includes(tab);
+ const [,title]=M.find(m=>m[0]===tab), todo=tab==='todo', tick=todo||['trip','bills','bucket','wish'].includes(tab);
  const all=[...(db[tab]||[])].reverse(), month=today().slice(0,7);
  let list=all;
  if(todo&&who!=='All')list=list.filter(i=>i.who===who);
@@ -184,8 +187,9 @@ function draw(){
   return `<div class="person"><strong>${dot(p)}${p}</strong>${lines||'<small>Nothing logged yet</small>'}</div>`}).join('')+'</div>'}
   else if(tab==='bucket'){label='Yet to do';big=all.filter(i=>!i.done).length;extra=`<small>${all.filter(i=>i.done).length} done</small>`}
  else if(tab==='wish'){const p=all.filter(i=>!i.done);label='Cost of pending wishes';big=inr(sum(p));extra=`<small>${p.length} pending</small>`}
- else{label=tab==='trip'?'Total outing budget':'Total invested';big=inr(sum(all));extra=`<small>${all.length} entries</small>`}
- const chips=(a,cur,g)=>`<div class="chips">${a.map(x=>`<button data-${g}="${x}" class="${x===cur?'sel':''}" aria-label="${x}" title="${x}">${dot(x)}${x}</button>`).join('')}</div>`;
+ else{label=tab==='trip'?'Total outing budget':'Total invested';big=inr(sum(all));extra=`<small>${tab==='trip'?all.filter(i=>!i.done).length+' planned · '+all.filter(i=>i.done).length+' visited':all.length+' entries'}</small>`}
+ const word=(x,g)=>g==='st'&&x!=='All'?WORDS[tab][x==='Done'?1:0]:x;
+ const chips=(a,cur,g)=>`<div class="chips">${a.map(x=>`<button data-${g}="${x}" class="${x===cur?'sel':''}" aria-label="${word(x,g)}" title="${word(x,g)}">${dot(x)}${word(x,g)}</button>`).join('')}</div>`;
  app.innerHTML=`<div class="head"><h1>${title}</h1><select data-me="1" aria-label="This phone belongs to" title="This phone belongs to">${['Raj','Vetri'].map(p=>`<option ${p===me()?'selected':''}>${p}</option>`).join('')}</select><button data-lock="1" aria-label="Lock" title="Lock">🔒</button></div><div class="hero"><small>${label}</small><b>${big}</b>${extra}</div>
  ${tab==='expense'||tab==='bills'?`<div class="chips">${[['date','','By date'],['cat','🏷️','By category'],['month','📅','By month']].map(([v,c,l])=>`<button data-view="${v}" class="${v===view?'sel':''}" aria-label="${l}" title="${l}">${l}</button>`).join('')}</div>`:''}
  ${todo?chips(['All','Raj','Vetri','Common'],who,'who'):''}${tick?chips(['Pending','Done','All'],status,'st'):''}
