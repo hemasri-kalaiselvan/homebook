@@ -65,12 +65,13 @@ textarea{height:100px}
 h1:has(+#f){text-align:center;margin-top:22vh}
 .info>b{display:block}
 .info small{display:block;margin:0}
-.info small.meta{display:grid;grid-template-columns:50px 1fr 1fr;gap:3px;font-size:10px;white-space:nowrap}
+.info small.meta{display:grid;grid-template-columns:12px 1fr 1fr;gap:3px;font-size:10px;white-space:nowrap}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:3px}
 .row{gap:5px}.row .edit,.row .del{width:26px}
 .head{display:flex;gap:8px;align-items:center;margin-bottom:6px}
 .head h1{flex:1;margin:0}
 .head button{width:36px;height:36px;flex:none;margin:0;padding:0;border-radius:50%;font-size:18px}
+.head select{width:auto;margin:0;padding:3px 6px;font-size:13px}
 </style>
 </head>
 <body>
@@ -167,13 +168,13 @@ function draw(){
  else if(tab==='wish'){const p=all.filter(i=>!i.done);label='Cost of pending wishes';big=inr(sum(p));extra=`<small>${p.length} pending</small>`}
  else{label=tab==='trip'?'Total outing budget':'Total invested';big=inr(sum(all));extra=`<small>${all.length} entries</small>`}
  const chips=(a,cur,g)=>`<div class="chips">${a.map(x=>`<button data-${g}="${x}" class="${x===cur?'sel':''}" aria-label="${x}" title="${x}">${dot(x)}${x}</button>`).join('')}</div>`;
- app.innerHTML=`<h1>${title}</h1><div class="hero"><small>${label}</small><b>${big}</b>${extra}</div>
+ app.innerHTML=`<div class="head"><h1>${title}</h1><select data-me="1" aria-label="This phone belongs to" title="This phone belongs to">${['Raj','Vetri'].map(p=>`<option ${p===me()?'selected':''}>${p}</option>`).join('')}</select><button data-lock="1" aria-label="Lock" title="Lock">🔒</button></div><div class="hero"><small>${label}</small><b>${big}</b>${extra}</div>
  ${tab==='expense'||tab==='bills'?`<div class="chips">${[['cat','🏷️','By category'],['month','📅','By month']].map(([v,c,l])=>`<button data-view="${v}" class="${v===view?'sel':''}" aria-label="${l}" title="${l}">${l}</button>`).join('')}</div>`:''}
  ${todo?chips(['All','Raj','Vetri','Common'],who,'who'):''}${tick?chips(['Pending','Done','All'],status,'st'):''}
  ${grouped(list,i=>`<div class="row ${i.done?'done':''} ${tab==='bills'&&!i.done&&i.date<=today()?'due':''}">
  ${tick?`<button class="tick" data-tick="${i.id}" aria-label="${i.done?'Mark pending':'Mark done'}">${i.done?'✓':''}</button>`:''}
  ${IC[i.cat]||IC[i.kind]?`<span class="ico" title="${esc(i.cat||i.kind)}">${IC[i.cat]||IC[i.kind]}</span>`:''}<div class="info" data-edit="${i.id}" tabindex="0"><b>${esc(i.title||i.cat)}</b>
- <small class="meta"><span>${dot(i.who)}${esc(i.who||'')}</span><span title="Added">🕒 ${short(i.at)}</span>${i.done?`<span title="Done">✅ ${short(i.done)}</span>`:''}</small>
+ <small class="meta"><span title="${esc(i.who||'')}" aria-label="${esc(i.who||'')}">${dot(i.who)}</span><span title="Added">🕒 ${short(i.at)}</span>${i.done?`<span title="Done">✅ ${short(i.done)}</span>`:''}</small>
  ${i.date||i.mins||i.note?`<small>${[i.date&&'📅 '+esc(i.date),i.mins&&'⏱️ '+esc(i.mins)+' min',i.note&&'📝 '+esc(i.note)].filter(Boolean).join('  ')}</small>`:''}</div>
  ${i.amount?`<span class="amt">${inr(i.amount)}</span>`:''}
  <button class="edit" data-edit="${i.id}" aria-label="Edit" title="Edit">✏️</button>
@@ -195,7 +196,6 @@ function quick(t){
   const cat=e.submitter?.value;if(!cat)return;
   const v={...Object.fromEntries(new FormData(e.target)),cat,date:today(),id:crypto.randomUUID(),at:Date.now()};
   if(['Junk','Diet'].includes(cat))delete v.mins;
-  me(v.who);
   await save(x=>(x[t]??=[]).push(v));
  };
  d.showModal();
@@ -205,7 +205,7 @@ function sheet(id){
  if(!id&&(tab==='expense'||tab==='health'))return quick(tab);
  const t=tab,[,title,fields]=M.find(m=>m[0]===t), old=(db[t]||[]).find(i=>i.id===id)||{}, d=$('dialog');
  d.innerHTML=`<form><div class="head"><h1>${id?'Edit':'Add'} ${NAME[t]}</h1><button class="primary" aria-label="Save" title="Save">✓</button><button type="button" data-close="1" aria-label="Cancel" title="Cancel">✕</button></div>${fields.map(f=>{
-  const v=old[f.k]??(f.type==='date'?today():f.k==='who'&&who!=='All'?who:'');
+  const v=old[f.k]??(f.type==='date'?today():f.k==='who'?(who!=='All'&&f.opts.includes(who)?who:me()):'');
   return `<label title="${f.l}">${f.l}${f.type==='select'?`<select name="${f.k}" aria-label="${f.l}">${f.opts.map(o=>`<option value="${o}" ${o===v?'selected':''}>${o}</option>`).join('')}</select>`:`<input name="${f.k}" aria-label="${f.l}" placeholder="${f.l}" type="${f.type}" step="any" value="${esc(v)}" ${f.k==='title'&&t!=='health'&&t!=='expense'?'required':''}>`}</label>`}).join('')}</form>`;
  const newId=id||crypto.randomUUID(), at=old.at||Date.now();
  d.querySelector('form').onsubmit=async e=>{
@@ -222,11 +222,13 @@ function sheet(id){
  d.showModal();
  if(!id)d.querySelector('form>label input, form>label select')?.focus();
 }
+app.onchange=e=>{if(e.target.dataset.me)me(e.target.value)};
 app.onclick=e=>{
- const b=e.target.closest('[data-view],[data-tab],[data-who],[data-st],[data-tick],[data-del],[data-edit],[data-add],[data-close]');
+ const b=e.target.closest('[data-view],[data-tab],[data-who],[data-st],[data-tick],[data-del],[data-edit],[data-add],[data-close],[data-lock]');
  if(!b)return;
  const d=b.dataset,t=tab;
- if(d.tab){tab=d.tab;status='Pending';draw();scrollTo(0,0)}
+ if(d.lock){store('readwrite',s=>s.delete('key')).finally(()=>location.reload())}
+ else if(d.tab){tab=d.tab;status='Pending';draw();scrollTo(0,0)}
  else if(d.view){view=d.view;draw()}
  else if(d.who){who=d.who;draw()}
  else if(d.st){status=d.st;draw()}
@@ -237,15 +239,32 @@ app.onclick=e=>{
  else if(b.textContent==='🗑️')b.textContent='❓';
  else save(x=>x[t]=x[t].filter(i=>i.id!==d.del));
 };
-function unlock(box){
+// Keeps a non-exportable key on this device; the password itself is never stored.
+function store(mode,run){
+ return new Promise((res,rej)=>{
+  const o=indexedDB.open('homebook',1);
+  o.onupgradeneeded=()=>o.result.createObjectStore('k');
+  o.onerror=()=>rej(o.error);
+  o.onsuccess=()=>{const tx=o.result.transaction('k',mode), q=run(tx.objectStore('k'));tx.oncomplete=()=>{o.result.close();res(q.result)};tx.onerror=tx.onabort=()=>{o.result.close();rej(tx.error)}};
+ });
+}
+async function openBox(k,box){
+ cfg=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb(box.iv)},k,unb(box.data))));
+}
+async function start(){
+ try{await load();say();draw()}catch(err){app.innerHTML='';say(err.message+'. Check the connection, token and repo name, then reload.')}
+}
+async function unlock(box){
+ try{const k=await store('readonly',s=>s.get('key'));if(k){await openBox(k,box);return start()}}catch{}
  app.innerHTML='<h1>HomeBook</h1><form id="f"><input type="password" name="p" placeholder="Family password" aria-label="Family password" required><button class="primary" >Unlock</button></form>';
  $('#f').onsubmit=async e=>{
   e.preventDefault();say('Unlocking…');
   try{
    const k=await key(e.target.p.value,unb(box.salt));
-   cfg=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb(box.iv)},k,unb(box.data))));
+   await openBox(k,box);
+   await store('readwrite',s=>s.put(k,'key')).catch(()=>{});
   }catch{return say('Incorrect password. Please try again.')}
-  try{await load();say();draw()}catch(err){say(err.message+'. Check the token and repo name.')}
+  await start();
  };
 }
 function setup(){
