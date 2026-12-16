@@ -75,6 +75,9 @@ summary{display:flex;justify-content:space-between;font-weight:800;font-size:17p
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
 .tiles button{margin:0;padding:10px 2px;font-size:11px}
 .tiles i{display:block;font-style:normal;font-size:26px}
+.person{background:#ffffff1f;border-radius:16px;padding:12px 14px;margin-top:10px}
+.stat{display:flex;justify-content:space-between;padding:3px 0}.stat b{font-size:15px;display:inline}
+nav button{font-size:10px}nav span{font-size:21px}
 </style>
 </head>
 <body>
@@ -135,6 +138,7 @@ async function save(change){
 const NAME={health:'health entry',bucket:'bucket item',wish:'wish',expense:'expense',todo:'task',trip:'outing',invest:'investment',bills:'bill'};
 const IC={Exercise:'🏋️',Meditation:'🧘',Breathing:'🌬️','Screen time':'📱','Good content':'👍','Unwanted content':'👎',Diet:'🥗',Walking:'🚶',Sitting:'🪑',Lying:'🛌',Junk:'🍟',Electricity:'💡',Water:'🚰',Gas:'🔥',Internet:'🌐',Mobile:'📱',Rent:'🏠',Insurance:'🛡️',School:'🎓',Trip:'🧳',Temple:'🛕',Cinema:'🎬',All:'👨‍👩‍👧',Raj:'🔵',Vetri:'🟢',Common:'🤝',Pending:'⏳',Done:'✅',Groceries:'🛒',Food:'🍽️',Fuel:'⛽',Utilities:'💡',Shopping:'🛍️',Health:'💊',Other:'📦'};
 const FI={mins:'⏱️',kind:'🧭',title:'✏️',cat:'🏷️',who:'👤',date:'📅',amount:'💰',note:'📝'};
+const NAV={expense:'Spend',todo:'Tasks',trip:'Outing',invest:'Invest',bucket:'Bucket',wish:'Wish',health:'Health',bills:'Bills'};
 const ICON={health:'❤️',bucket:'🎯',wish:'🎁',expense:'💳',todo:'✅',trip:'✈️',invest:'📈',bills:'🧾'};
 const sum=a=>a.reduce((s,i)=>s+(+i.amount||0),0);
 let view='cat';
@@ -159,13 +163,16 @@ function draw(){
   extra=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>`<small title="${esc(k)}">${IC[k]||'📦'} ${inr(v)}</small><div class="bar"><i style="width:${100*v/(sum(m)||1)}%"></i></div>`).join('');
  }else if(todo){label='Pending tasks';big=mine.filter(i=>!i.done).length;extra=`<small>✅ ${mine.filter(i=>i.done).length}</small>`}
  else if(tab==='bills'){const p=all.filter(i=>!i.done);label='Bills to pay';big=inr(sum(p));extra=`<small>⚠️ ${p.filter(i=>i.date<=today()).length}</small>`}
- else if(tab==='health'){label="Today, in minutes";big='❤️';extra=['Raj','Vetri'].map(p=>{const d=all.filter(i=>i.who===p&&i.date===today()),m=k=>d.filter(i=>i.cat===k).reduce((s,i)=>s+(+i.mins||0),0),idle=m('Sitting')+m('Lying');return `<p>${IC[p]}  🚶 ${m('Walking')}  🏋️ ${m('Exercise')}  🧘 ${m('Meditation')}  🌬️ ${m('Breathing')}<br>🪑 ${idle}${idle>360?' ⚠️':''}  📱 ${m('Screen time')}  👍 ${m('Good content')}  👎 ${m('Unwanted content')}  🍟 ${d.filter(i=>i.cat==='Junk').length}</p>`}).join('')}
- else if(tab==='bucket'){label='Yet to do';big=all.filter(i=>!i.done).length;extra=`<small>✅ ${all.filter(i=>i.done).length}</small>`}
+ else if(tab==='health'){label='Health';big='Today';extra=['Raj','Vetri'].map(p=>{
+  const d=all.filter(i=>i.who===p&&i.date===today());
+  const lines=M.find(m=>m[0]==='health')[2][0].opts.map(k=>{const a=d.filter(i=>i.cat===k);if(!a.length)return '';const n=a.reduce((s,i)=>s+(+i.mins||0),0);return `<div class="stat"><span>${IC[k]} ${k}</span><b>${n?n+' min':a.length+'×'}</b></div>`}).join('');
+  return `<div class="person"><strong>${p}</strong>${lines||'<small>Nothing logged yet</small>'}</div>`}).join('')}
+  else if(tab==='bucket'){label='Yet to do';big=all.filter(i=>!i.done).length;extra=`<small>✅ ${all.filter(i=>i.done).length}</small>`}
  else if(tab==='wish'){const p=all.filter(i=>!i.done);label='Cost of pending wishes';big=inr(sum(p));extra=`<small>⏳ ${p.length}</small>`}
  else{label=tab==='trip'?'Total outing budget':'Total invested';big=inr(sum(all));extra=`<small>🗂️ ${all.length}</small>`}
- const chips=(a,cur,g)=>`<div class="chips">${a.map(x=>`<button data-${g}="${x}" class="${x===cur?'sel':''}" aria-label="${x}" title="${x}">${g==='st'&&x==='All'?'📋':IC[x]}</button>`).join('')}</div>`;
- app.innerHTML=`<h1 aria-label="${title}">${ICON[tab]}</h1><div class="hero"><small aria-label="${label}" title="${label}">${tab==='expense'?'📅':todo?'⏳':'💰'}</small><b>${big}</b>${extra}</div>
- ${tab==='expense'||tab==='bills'?`<div class="chips">${[['cat','🏷️','By category'],['month','📅','By month']].map(([v,c,l])=>`<button data-view="${v}" class="${v===view?'sel':''}" aria-label="${l}" title="${l}">${c}</button>`).join('')}</div>`:''}
+ const chips=(a,cur,g)=>`<div class="chips">${a.map(x=>`<button data-${g}="${x}" class="${x===cur?'sel':''}" aria-label="${x}" title="${x}">${g==='st'&&x==='All'?'📋':IC[x]} ${x}</button>`).join('')}</div>`;
+ app.innerHTML=`<h1>${ICON[tab]} ${title}</h1><div class="hero"><small>${label}</small><b>${big}</b>${extra}</div>
+ ${tab==='expense'||tab==='bills'?`<div class="chips">${[['cat','🏷️','By category'],['month','📅','By month']].map(([v,c,l])=>`<button data-view="${v}" class="${v===view?'sel':''}" aria-label="${l}" title="${l}">${c} ${l}</button>`).join('')}</div>`:''}
  ${todo?chips(['All','Raj','Vetri','Common'],who,'who'):''}${tick?chips(['Pending','Done','All'],status,'st'):''}
  ${grouped(list,i=>`<div class="row ${i.done?'done':''} ${tab==='bills'&&!i.done&&i.date<=today()?'due':''}">
  ${tick?`<button class="tick" data-tick="${i.id}" aria-label="${i.done?'Mark pending':'Mark done'}">${i.done?'✓':''}</button>`:''}
@@ -173,9 +180,9 @@ function draw(){
  <small>${[i.who&&IC[i.who],i.date&&'📅 '+esc(i.date),i.mins&&'⏱️ '+esc(i.mins)+' min',i.note&&'📝 '+esc(i.note)].filter(Boolean).join('  ')}</small>
  <small class="stamp">🕒 ${when(i.at)}${i.done?'<br>✔️ '+when(i.done):''}</small></div>
  ${i.amount?`<span class="amt">${inr(i.amount)}</span>`:''}
- <button class="del" data-del="${i.id}" aria-label="Delete">🗑️</button></div>`)||`<p>${all.length?'No entries match this filter.':'No entries yet. Tap “+ Add” to create your first one.'}</p>`}
+ <button class="del" data-del="${i.id}" aria-label="Delete">🗑️</button></div>`)||`<p>${all.length?'No entries match this filter.':'No entries yet. Tap + to create your first one.'}</p>`}
  <button class="primary fab" data-add="1" aria-label="Add ${NAME[tab]}">+</button><dialog></dialog>
- <nav>${M.map(m=>`<button data-tab="${m[0]}" aria-label="${m[1]}" class="${m[0]===tab?'sel':''}"><span title="${m[1]}">${ICON[m[0]]}</span></button>`).join('')}</nav>`;
+ <nav>${M.map(m=>`<button data-tab="${m[0]}" aria-label="${m[1]}" class="${m[0]===tab?'sel':''}"><span>${ICON[m[0]]}</span>${NAV[m[0]]}</button>`).join('')}</nav>`;
 }
 function me(v){try{if(v)localStorage.me=v;return localStorage.me||'Raj'}catch{return 'Raj'}}
 function quick(t){
